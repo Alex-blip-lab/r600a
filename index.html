@@ -25,7 +25,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg-main); color: var(--text-main); padding: 12px; max-width: 480px; margin: 0 auto; user-select: none; }
 
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); gap: 8px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); gap: 6px; }
     .brand { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 15px; letter-spacing: 0.3px; }
     
     .gas-select {
@@ -34,22 +34,39 @@
       background: rgba(255, 107, 0, 0.16);
       color: var(--accent-orange);
       border: 1.5px solid var(--accent-orange);
-      padding: 5px 26px 5px 10px;
+      padding: 5px 24px 5px 9px;
       border-radius: 8px;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://w3.org' viewBox='0 0 24 24' fill='none' stroke='%23ff6b00' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
       background-repeat: no-repeat;
-      background-position: right 6px center;
-      background-size: 13px;
+      background-position: right 5px center;
+      background-size: 12px;
     }
     .gas-select:focus { outline: none; }
     .gas-select option { background: #1c2026; color: #f3f5f7; font-weight: 700; }
 
-    .badge-offline { font-size: 9px; color: var(--accent-green); background: rgba(0, 210, 106, 0.12); padding: 2px 5px; border-radius: 4px; display: none; font-weight: 700; }
+    .header-right { display: flex; align-items: center; gap: 6px; }
 
-    .btn-ble { background: var(--accent-blue); color: #fff; border: none; padding: 9px 12px; border-radius: 9px; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; white-space: nowrap; }
+    .bat-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+    .bat-ok { color: var(--accent-green); border-color: rgba(0, 210, 106, 0.35); }
+    .bat-mid { color: var(--accent-orange); border-color: rgba(255, 107, 0, 0.35); }
+    .bat-low { color: var(--accent-red); border-color: rgba(255, 59, 48, 0.45); }
+
+    .btn-ble { background: var(--accent-blue); color: #fff; border: none; padding: 8px 11px; border-radius: 9px; font-weight: 700; font-size: 12px; cursor: pointer; transition: 0.15s; white-space: nowrap; }
     .btn-ble:active { transform: scale(0.96); }
     .btn-ble.connected { background: rgba(0, 210, 106, 0.15); color: var(--accent-green); border: 1px solid var(--accent-green); }
     .btn-ble.searching { background: rgba(255, 107, 0, 0.18); color: var(--accent-orange); border: 1px solid var(--accent-orange); }
@@ -105,76 +122,71 @@
     summary::-webkit-details-marker { display: none; }
     .cal-row { display: flex; gap: 8px; margin-top: 10px; }
     .cal-input { width: 100px; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 10px; border-radius: 8px; text-align: center; font-weight: 700; font-size: 15px; }
+
+    /* Модальное окно запроса подключения при открытии */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 15, 0.86);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+    }
+    .modal-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--accent-blue);
+      border-radius: 18px;
+      padding: 22px 18px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    }
+    .modal-icon { font-size: 38px; margin-bottom: 10px; }
+    .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; color: #fff; }
+    .modal-desc { font-size: 13px; color: var(--text-muted); line-height: 1.45; margin-bottom: 18px; }
+    .modal-btn-main {
+      width: 100%;
+      background: var(--accent-blue);
+      color: #fff;
+      border: none;
+      padding: 15px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .modal-btn-main:active { transform: scale(0.98); }
+    .modal-btn-skip {
+      width: 100%;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
+  <!-- Окно запроса на подключение Bluetooth при открытии -->
+  <div id="blePromptModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-icon">📡</div>
+      <div class="modal-title" id="modalTitle">Подключение к станции</div>
+      <div class="modal-desc" id="modalDesc">Включите питание на заправочной станции и нажмите кнопку ниже, чтобы установить связь по Bluetooth.</div>
+      <button class="modal-btn-main" id="modalConnectBtn" onclick="confirmModalConnect()">ПОДКЛЮЧИТЬ BLUETOOTH</button>
+      <button class="modal-btn-skip" onclick="closePromptModal()">Позже (только просмотр)</button>
+    </div>
+  </div>
+
   <div class="header">
     <div class="brand">
       <span>CHARGE</span>
-      <select id="gasSelector" class="gas-select" onchange="onGasChange()">
-        <option value="R600a">R600a</option>
-        <option value="R134a">R134a</option>
-        <option value="R290">R290</option>
-        <option value="R404A">R404A</option>
-      </select>
-      <span id="offlineBadge" class="badge-offline">OFFLINE</span>
-    </div>
-    <button id="btnConnect" class="btn-ble" onclick="toggleBLE()">Подключить</button>
-  </div>
-
-  <!-- Блок 1: Контур давления и кипения -->
-  <div class="card">
-    <div class="card-title">
-      <span>КОНТУР ДАВЛЕНИЯ</span>
-      <span id="regimeLabel">АТМОСФЕРА</span>
-    </div>
-    <div class="metrics-grid">
-      <div class="metric-box">
-        <div class="metric-label">Давление (отн.)</div>
-        <div><span id="valPress" class="metric-val val-pressure">0.00</span><span class="metric-unit">bar</span></div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-label" id="tempGasLabel">Кипение R600a</div>
-        <div><span id="valTemp" class="metric-val val-temp">-11.7</span><span class="metric-unit">°C</span></div>
-      </div>
-    </div>
-    <div class="chart-wrap">
-      <canvas id="pressChart" width="420" height="95"></canvas>
-    </div>
-  </div>
-
-  <!-- Блок 2: Весы и дозирование -->
-  <div class="card">
-    <div class="card-title">
-      <span>ВЕСЫ И ДОЗАТОР</span>
-      <span>ШАГ 0.1 г</span>
-    </div>
-    <div class="metrics-grid">
-      <div class="metric-box">
-        <div class="metric-label">Остаток в баллоне</div>
-        <div><span id="valWeight" class="metric-val val-weight">0.0</span><span class="metric-unit">г</span></div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-label">Заправлено</div>
-        <div><span id="valCharged" class="metric-val val-charged">0.0</span><span class="metric-unit">г</span></div>
-      </div>
-    </div>
-    <div class="progress-wrap">
-      <div class="progress-info">
-        <span>Прогресс заправки</span>
-        <span id="pctText">0%</span>
-      </div>
-      <div class="progress-bg">
-        <div id="progressBar" class="progress-fill"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Блок 3: Управление заправкой -->
-  <div class="card">
-    <div class="card-title"><span>ЗАДАНИЕ ДОЗЫ (ГРАММЫ)</span></div>
-    
-    <div class="dose-row">
-      <button class="btn-step" onclick="stepDose(-1)">−</button>
-      <input type="number" id="targetDose" class="dose-input" value="45" min="1" max="500" step="0.5" oninput="saveLastDose()" />
