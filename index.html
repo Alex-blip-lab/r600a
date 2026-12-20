@@ -55,7 +55,7 @@
 <div class="hdr">
   <div style="display:flex; align-items:center; gap:6px;">
     <b>CHARGE</b>
-    <select id="gasSel" class="sel">
+    <select id="gasSel" class="sel" onchange="refreshView(true)">
       <option value="R600a">R600a</option>
       <option value="R134a">R134a</option>
       <option value="R290">R290</option>
@@ -97,18 +97,18 @@
 <div class="card">
   <div class="ct"><span>ЗАДАНИЕ ДОЗЫ (ГРАММЫ)</span></div>
   <div class="drow">
-    <button class="bstep" id="btnMinus">−</button>
+    <button class="bstep" onclick="stepD(-1)">−</button>
     <input type="number" id="tDose" class="dinp" value="45" />
-    <button class="bstep" id="btnPlus">+</button>
+    <button class="bstep" onclick="stepD(1)">+</button>
   </div>
   <div class="amain">
-    <button id="bStart" class="bstart" disabled>▶ СТАРТ ЗАПРАВКИ</button>
-    <button id="bStop" class="bstop">■ СТОП</button>
+    <button id="bStart" class="bstart" disabled onclick="sendCmd('START:'+Number(document.getElementById('tDose').value).toFixed(1))">▶ СТАРТ ЗАПРАВКИ</button>
+    <button class="bstop" onclick="sendCmd('STOP')">■ СТОП</button>
   </div>
   <div class="asec">
-    <button class="bsec" id="bTare">ТАРА (0.0 г)</button>
-    <button class="bsec" id="bZeroP">0.00 BAR</button>
-    <button class="bsec" id="bPurge">ПШИК</button>
+    <button class="bsec" onclick="sendCmd('TARE')">ТАРА (0.0 г)</button>
+    <button class="bsec" onclick="sendCmd('ZERO_P')">0.00 BAR</button>
+    <button class="bsec" onclick="sendCmd('PURGE')">ПШИК</button>
   </div>
   <div id="stat" class="stat">Ожидание подключения...</div>
 </div>
@@ -119,29 +119,32 @@ const UUID_R = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
 const UUID_T = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
 
 const GAS_DB = {
-  R600a: { def: 45,  b: "-0.85,-0.80,-0.75,-0.70,-0.65,-0.60,-0.55,-0.50,-0.40,-0.30,-0.20,-0.10,0.00,0.20,0.50,1.00,2.00,3.00,5.00,7.00,10.00,15.00", t: "-50.2,-45.2,-41.1,-37.6,-34.5,-31.8,-29.3,-27.0,-22.9,-19.4,-16.2,-13.4,-11.7,-7.5,-2.2,5.1,16.5,25.6,39.8,51.1,65.0,83.3" },
-  R134a: { def: 120, b: "-0.75,-0.65,-0.50,-0.35,-0.20,0.00,0.20,0.40,0.60,0.80,1.00,1.50,2.00,3.00,4.00,5.00,7.00,9.00,12.00,15.00", t: "-53.0,-46.8,-39.5,-33.8,-29.1,-26.1,-20.5,-15.8,-11.7,-8.1,-4.8,2.2,8.1,17.8,25.7,32.4,43.7,53.1,64.9,74.8" },
-  R290:  { def: 60,  b: "-0.50,-0.20,0.00,0.30,0.60,1.00,1.40,1.80,2.20,2.60,3.00,4.00,5.00,6.50,8.00,10.00,13.00,16.00", t: "-56.8,-46.9,-42.1,-35.8,-30.5,-24.5,-19.3,-14.7,-10.6,-6.8,-3.4,4.1,10.5,18.7,25.7,33.8,44.1,52.9" },
-  R404A: { def: 150, b: "-0.40,0.00,0.40,0.80,1.20,1.60,2.00,2.50,3.00,4.00,5.00,6.50,8.00,10.00,13.00,16.00,20.00", t: "-56.0,-46.5,-39.3,-33.4,-28.4,-24.0,-20.1,-15.8,-11.9,-5.1,0.7,8.1,14.5,21.9,31.2,39.1,48.1" }
+  R600a: { def: 45,  b: [-0.85,-0.80,-0.75,-0.70,-0.65,-0.60,-0.55,-0.50,-0.40,-0.30,-0.20,-0.10,0.00,0.20,0.50,1.00,2.00,3.00,5.00,7.00,10.00,15.00], t: [-50.2,-45.2,-41.1,-37.6,-34.5,-31.8,-29.3,-27.0,-22.9,-19.4,-16.2,-13.4,-11.7,-7.5,-2.2,5.1,16.5,25.6,39.8,51.1,65.0,83.3] },
+  R134a: { def: 120, b: [-0.75,-0.65,-0.50,-0.35,-0.20,0.00,0.20,0.40,0.60,0.80,1.00,1.50,2.00,3.00,4.00,5.00,7.00,9.00,12.00,15.00], t: [-53.0,-46.8,-39.5,-33.8,-29.1,-26.1,-20.5,-15.8,-11.7,-8.1,-4.8,2.2,8.1,17.8,25.7,32.4,43.7,53.1,64.9,74.8] },
+  R290:  { def: 60,  b: [-0.50,-0.20,0.00,0.30,0.60,1.00,1.40,1.80,2.20,2.60,3.00,4.00,5.00,6.50,8.00,10.00,13.00,16.00], t: [-56.8,-46.9,-42.1,-35.8,-30.5,-24.5,-19.3,-14.7,-10.6,-6.8,-3.4,4.1,10.5,18.7,25.7,33.8,44.1,52.9] },
+  R404A: { def: 150, b: [-0.40,0.00,0.40,0.80,1.20,1.60,2.00,2.50,3.00,4.00,5.00,6.50,8.00,10.00,13.00,16.00,20.00], t: [-56.0,-46.5,-39.3,-33.4,-28.4,-24.0,-20.1,-15.8,-11.9,-5.1,0.7,8.1,14.5,21.9,31.2,39.1,48.1] }
 };
 
-let curGas = "R600a";
-let curP = 0.0;
-let dev = null, rxChar = null, isConn = false, buf = "";
+let curGas = "R600a", curP = 0.0, dev = null, rxChar = null, isConn = false, buf = "";
+
+function stepD(d) {
+  let v = Number(document.getElementById("tDose").value) + d;
+  if (v >= 1) document.getElementById("tDose").value = v;
+}
 
 function getTemp(bar, g) {
   if (bar < -0.88) return "--.-";
-  const bArr = GAS_DB[g].b.split(",").map(Number);
-  const tArr = GAS_DB[g].t.split(",").map(Number);
-  if (bar <= bArr.at(0)) return tArr.at(0).toFixed(1);
-  if (bar >= bArr.at(-1)) return tArr.at(-1).toFixed(1);
+  const bArr = GAS_DB[g].b;
+  const tArr = GAS_DB[g].t;
+  if (bar <= bArr[0]) return tArr[0].toFixed(1);
+  if (bar >= bArr[bArr.length - 1]) return tArr[tArr.length - 1].toFixed(1);
   for (let i = 0; i < bArr.length - 1; i++) {
-    if (bar >= bArr.at(i) && bar <= bArr.at(i + 1)) {
-      const r = (bar - bArr.at(i)) / (bArr.at(i + 1) - bArr.at(i));
-      return (tArr.at(i) + r * (tArr.at(i + 1) - tArr.at(i))).toFixed(1);
+    if (bar >= bArr[i] && bar <= bArr[i + 1]) {
+      const r = (bar - bArr[i]) / (bArr[i + 1] - bArr[i]);
+      return (tArr[i] + r * (tArr[i + 1] - tArr[i])).toFixed(1);
     }
   }
-  return tArr.at(0).toFixed(1);
+  return tArr[0].toFixed(1);
 }
 
 function refreshView(changeDose) {
@@ -151,14 +154,15 @@ function refreshView(changeDose) {
   if (changeDose) document.getElementById("tDose").value = GAS_DB[curGas].def;
 }
 
-document.getElementById("gasSel").addEventListener("change", () => refreshView(true));
-document.getElementById("btnMinus").onclick = () => { let v = Number(document.getElementById("tDose").value) - 1; if (v >= 1) document.getElementById("tDose").value = v; };
-document.getElementById("btnPlus").onclick = () => { document.getElementById("tDose").value = Number(document.getElementById("tDose").value) + 1; };
-document.getElementById("bStart").onclick = () => sendCmd("START:" + Number(document.getElementById("tDose").value).toFixed(1));
-document.getElementById("bStop").onclick = () => sendCmd("STOP");
-document.getElementById("bTare").onclick = () => sendCmd("TARE");
-document.getElementById("bZeroP").onclick = () => sendCmd("ZERO_P");
-document.getElementById("bPurge").onclick = () => sendCmd("PURGE");
-
 async function toggleBLE() {
   if (isConn && dev) { dev.gatt.disconnect(); return; }
+  if (!navigator.bluetooth) { document.getElementById("stat").textContent = "Нужен Chrome Android или Bluefy iOS"; return; }
+  try {
+    document.getElementById("stat").textContent = "Поиск R600a_Station...";
+    dev = await navigator.bluetooth.requestDevice({ filters: [{ name: "R600a_Station" }], optionalServices: [UUID_S] });
+    dev.addEventListener("gattserverdisconnected", () => {
+      isConn = false;
+      document.getElementById("bConn").textContent = "Подключить";
+      document.getElementById("bConn").className = "btn";
+      document.getElementById("bStart").disabled = true;
+      document.getElementById("batBox").style.display = "none";
