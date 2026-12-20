@@ -67,8 +67,10 @@
 
     .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .metric-box { background: var(--bg-input); padding: 12px; border-radius: 10px; }
+    .metric-box-single { background: var(--bg-input); padding: 14px 16px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
     .metric-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
     .metric-val { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .metric-val-lg { font-size: 36px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; color: var(--text-main); }
     .metric-unit { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-left: 3px; }
     
     .val-pressure { color: var(--accent-blue); }
@@ -76,8 +78,7 @@
     .val-work { color: var(--accent-green); }
     .val-high { color: var(--accent-orange); }
     .val-temp { color: var(--accent-orange); }
-    .val-weight { color: var(--text-main); }
-    .val-charged { color: var(--accent-green); }
+    .val-low-gas { color: var(--accent-red); }
 
     .chart-wrap { margin-top: 10px; background: #14171c; border-radius: 10px; padding: 6px; border: 1px solid var(--border); }
     canvas { width: 100%; height: 95px; display: block; }
@@ -106,7 +107,7 @@
     details { margin-top: 2px; }
     summary { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
     .cal-row { display: flex; gap: 8px; margin-top: 10px; }
-    .cal-input { width: 100px; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 10px; border-radius: 8px; text-align: center; font-weight: 700; font-size: 15px; }
+    .cal-input { width: 105px; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 10px; border-radius: 8px; text-align: center; font-weight: 700; font-size: 14px; }
 
     .modal-backdrop {
       position: fixed;
@@ -183,12 +184,4 @@
     </div>
   </div>
 
-  <!-- Блок 2: Весы -->
-  <div class="card">
-    <div class="card-title">
-      <span>ВЕСЫ И ДОЗАТОР</span>
-      <span>ШАГ 0.1 г</span>
-    </div>
-    <div class="metrics-grid">
-      <div class="metric-box">
-        <div class="metric-label">Остаток в баллоне</div>
+  <!-- Блок 2: Весы (только остаток) -->
