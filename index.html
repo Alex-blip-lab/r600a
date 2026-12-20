@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#121417" />
+  <title>R600a Smart Station</title>
+  <style>
+    :root {
+      --bg-main: #121417;
+      --bg-card: #1c2026;
+      --bg-input: #262b33;
+      --text-main: #f3f5f7;
+      --text-muted: #8b949e;
+      --accent-orange: #ff6b00;
+      --accent-blue: #00a8ff;
+      --accent-green: #00d26a;
+      --accent-red: #ff3b30;
+      --border: #2d333b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); padding: 12px; max-width: 480px; margin: 0 auto; user-select: none; }
+
+    /* Шапка */
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; letter-spacing: 0.5px; }
+    .badge-gas { background: rgba(255, 107, 0, 0.15); color: var(--accent-orange); border: 1px solid var(--accent-orange); padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 800; }
+    
+    .btn-ble { background: var(--accent-blue); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .btn-ble.connected { background: rgba(0, 210, 106, 0.15); color: var(--accent-green); border: 1px solid var(--accent-green); }
+
+    /* Карточки */
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .card-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+
+    /* Главные показатели (Testo style) */
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .metric-box { background: var(--bg-input); padding: 12px; border-radius: 10px; }
+    .metric-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+    .metric-val { font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .metric-unit { font-size: 14px; font-weight: 600; color: var(--text-muted); margin-left: 2px; }
+    .val-pressure { color: var(--accent-blue); }
+    .val-temp { color: var(--accent-orange); }
+    .val-weight { color: var(--text-main); }
+    .val-charged { color: var(--accent-green); }
+
+    /* График давления */
+    .chart-wrap { margin-top: 12px; background: #15181d; border-radius: 8px; padding: 6px; border: 1px solid var(--border); }
+    canvas { width: 100%; height: 95px; display: block; }
+
+    /* Прогресс заправки */
+    .progress-bg { width: 100%; height: 8px; background: var(--bg-input); border-radius: 4px; overflow: hidden; margin-top: 10px; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent-green); transition: width 0.2s ease; }
+
+    /* Ввод дозы */
+    .dose-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .dose-input { flex: 1; background: var(--bg-input); border: 1px solid var(--border); color: #fff; font-size: 22px; font-weight: 700; padding: 10px 12px; border-radius: 10px; text-align: center; width: 100%; }
+    .dose-input:focus { outline: none; border-color: var(--accent-orange); }
+    
+    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .btn-preset { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 8px 0; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-preset:active { background: var(--accent-orange); border-color: var(--accent-orange); }
+
+    /* Кнопки управления */
+    .actions-main { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .btn-start { background: var(--accent-green); color: #091a10; border: none; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; }
+    .btn-stop { background: var(--accent-red); color: #fff; border: none; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; }
+    
+    .actions-sec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .btn-sec { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 12px 6px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-sec:active { background: #363d47; }
+
+    /* Статус бар */
+    .status-bar { text-align: center; font-size: 13px; font-weight: 600; color: var(--text-muted); padding: 6px; background: var(--bg-input); border-radius: 8px; margin-top: 10px; }
+    .status-active { color: var(--accent-green); }
+
+    /* Сервисная калибровка */
+    .cal-row { display: flex; gap: 8px; margin-top: 8px; }
+    .cal-input { width: 100px; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 8px; border-radius: 8px; text-align: center; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <!-- Верхняя панель -->
+  <div class="header">
+    <div class="brand">
+      <span>SMART CHARGE</span>
+      <span class="badge-gas">R600a</span>
+    </div>
+    <button id="btnConnect" class="btn-ble" onclick="toggleBLE()">Подключить</button>
+  </div>
+
+  <!-- Блок 1: Манометр и температура кипения (стиль testo 549i) -->
+  <div class="card">
+    <div class="card-title">
+      <span>КОНТУР ДАВЛЕНИЯ</span>
+      <span id="pMinMax">549i MODE</span>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="metric-label">Давление (отн.)</div>
+        <div><span id="valPress" class="metric-val val-pressure">0.00</span><span class="metric-unit">bar</span></div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Кипение R600a</div>
+        <div><span id="valTemp" class="metric-val val-temp">-11.7</span><span class="metric-unit">°C</span></div>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="pressChart" width="400" height="95"></canvas>
+    </div>
+  </div>
+
+  <!-- Блок 2: Весы и дозатор -->
+  <div class="card">
+    <div class="card-title">
+      <span>ВЕСЫ И ДОЗИРОВАНИЕ</span>
+      <span>ТОЧНОСТЬ 0.1 г</span>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="metric-label">Вес баллона</div>
+        <div><span id="valWeight" class="metric-val val-weight">0.0</span><span class="metric-unit">г</span></div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Заправлено</div>
+        <div><span id="valCharged" class="metric-val val-charged">0.0</span><span class="metric-unit">г</span></div>
+      </div>
+    </div>
+    <div class="progress-bg">
+      <div id="progressBar" class="progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- Блок 3: Управление заправкой -->
+  <div class="card">
+    <div class="card-title"><span>ЗАДАНИЕ ДОЗЫ (ГРАММЫ)</span></div>
+    <div class="dose-row">
+      <input type="number" id="targetDose" class="dose-input" value="45" min="1" max="500" step="0.5" />
+    </div>
+    <div class="presets">
+      <button class="btn-preset" onclick="setDose(35)">35 г</button>
+      <button class="btn-preset" onclick="setDose(45)">45 г</button>
+      <button class="btn-preset" onclick="setDose(55)">55 г</button>
+      <button class="btn-preset" onclick="setDose(65)">65 г</button>
+    </div>
+
+    <div class="actions-main">
+      <button class="btn-start" onclick="startCharge()">▶ СТАРТ ЗАПРАВКИ</button>
+      <button class="btn-stop" onclick="sendCmd('STOP')">■ СТОП</button>
+    </div>
+
+    <div class="actions-sec">
+      <button class="btn-sec" onclick="sendCmd('TARE')">ТАРА ВЕСОВ</button>
+      <button class="btn-sec" onclick="sendCmd('ZERO_P')">0.00 BAR</button>
+      <button class="btn-sec" onclick="sendCmd('PURGE')">ПШИК (ПРОДУВ)</button>
+    </div>
+
+    <div id="statusText" class="status-bar">Ожидание подключения Bluetooth...</div>
+  </div>
+
+  <!-- Блок 4: Калибровка весов -->
+  <div class="card">
+    <div class="card-title"><span>СЕРВИС: КАЛИБРОВКА ВЕСОВ</span></div>
+    <div class="cal-row">
+      <input type="number" id="calWeight" class="cal-input" value="200" placeholder="Гиря, г" />
+      <button class="btn-sec" style="flex:1" onclick="calibrateScale()">КАЛИБРОВАТЬ ЭТАЛОНОМ</button>
+    </div>
+  </div>
+
+<script>
+  // UUID совпадают со скетчем ESP32 (Nordic UART Service)
+  const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+  const RX_UUID      = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+  const TX_UUID      = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
+  let bleDevice = null;
+  let rxCharacteristic = null;
+  let isConnected = false;
+
+  // Буфер для графика давления (последние 100 точек)
+  const MAX_POINTS = 100;
+  let pressHistory = new Array(MAX_POINTS).fill(0);
+
+  async function toggleBLE() {
+    if (isConnected && bleDevice) {
+      bleDevice.gatt.disconnect();
+      return;
+    }
+    try {
+      setStatus("Поиск R600a_Station...");
+      bleDevice = await navigator.bluetooth.requestDevice({
+        filters: [{ name: "R600a_Station" }],
+        optionalServices: [SERVICE_UUID]
+      });
+
+      bleDevice.addEventListener("gattserverdisconnected", onDisconnected);
+      const server = await bleDevice.gatt.connect();
+      const service = await server.getPrimaryService(SERVICE_UUID);
+      
+      rxCharacteristic = await service.getCharacteristic(RX_UUID);
+      const txCharacteristic = await service.getCharacteristic(TX_UUID);
+
+      await txCharacteristic.startNotifications();
+      txCharacteristic.addEventListener("characteristicvaluechanged", handleIncomingData);
+
+      isConnected = true;
