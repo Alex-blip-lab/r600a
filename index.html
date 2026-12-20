@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#121417" />
+  <link rel="manifest" href="./manifest.json" />
   <title>Smart Charge</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
@@ -307,7 +308,9 @@ async function sendCmd(c) {
 window.addEventListener("load", function() {
   refreshView(false);
   setTimeout(function() { if (!isConn) document.getElementById("mBox").style.display = "flex"; }, 400);
-});
+});if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(function() {});
+}
 </script>
 </body>
 </html>
