@@ -1,4 +1,4 @@
-const CACHE_NAME = 'r600a-station-v14';
+const CACHE_NAME = 'r600a-station-v15';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {
