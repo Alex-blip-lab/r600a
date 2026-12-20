@@ -308,9 +308,10 @@ async function sendCmd(c) {
 window.addEventListener("load", function() {
   refreshView(false);
   setTimeout(function() { if (!isConn) document.getElementById("mBox").style.display = "flex"; }, 400);
-});if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js").catch(function() {});
-}
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(function() {});
+  }
+});
 </script>
 </body>
 </html>
