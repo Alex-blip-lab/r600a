@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#121417" />
-  <title>R600a Smart Station</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Smart Charge Station</title>
   <style>
     :root {
       --bg-main: #121417;
@@ -14,88 +16,128 @@
       --text-muted: #8b949e;
       --accent-orange: #ff6b00;
       --accent-blue: #00a8ff;
+      --accent-cyan: #38bdf8;
       --accent-green: #00d26a;
       --accent-red: #ff3b30;
       --border: #2d333b;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg-main); color: var(--text-main); padding: 12px; max-width: 480px; margin: 0 auto; user-select: none; }
 
     /* Шапка */
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; letter-spacing: 0.5px; }
-    .badge-gas { background: rgba(255, 107, 0, 0.15); color: var(--accent-orange); border: 1px solid var(--accent-orange); padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 800; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 15px; letter-spacing: 0.3px; }
     
-    .btn-ble { background: var(--accent-blue); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+    .gas-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: rgba(255, 107, 0, 0.16);
+      color: var(--accent-orange);
+      border: 1.5px solid var(--accent-orange);
+      padding: 4px 24px 4px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://w3.org' viewBox='0 0 24 24' fill='none' stroke='%23ff6b00' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 6px center;
+      background-size: 13px;
+    }
+    .gas-select:focus { outline: none; }
+    .gas-select option { background: #1c2026; color: #f3f5f7; font-weight: 700; }
+
+    .badge-offline { font-size: 9px; color: var(--accent-green); background: rgba(0, 210, 106, 0.12); padding: 2px 5px; border-radius: 4px; display: none; font-weight: 700; }
+
+    .btn-ble { background: var(--accent-blue); color: #fff; border: none; padding: 9px 12px; border-radius: 9px; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; white-space: nowrap; }
+    .btn-ble:active { transform: scale(0.96); }
     .btn-ble.connected { background: rgba(0, 210, 106, 0.15); color: var(--accent-green); border: 1px solid var(--accent-green); }
+    .btn-ble.searching { background: rgba(255, 107, 0, 0.18); color: var(--accent-orange); border: 1px solid var(--accent-orange); }
+    .btn-ble.bt-off { background: var(--accent-orange); color: #fff; }
 
     /* Карточки */
     .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .card-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .card-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
 
-    /* Главные показатели (Testo style) */
-    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .metric-box { background: var(--bg-input); padding: 12px; border-radius: 10px; }
-    .metric-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
-    .metric-val { font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
-    .metric-unit { font-size: 14px; font-weight: 600; color: var(--text-muted); margin-left: 2px; }
+    /* Показатели */
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .metric-box { background: var(--bg-input); padding: 12px; border-radius: 10px; border: 1px solid transparent; }
+    .metric-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
+    .metric-val { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .metric-unit { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-left: 3px; }
+    
     .val-pressure { color: var(--accent-blue); }
+    .val-vacuum { color: var(--accent-cyan); }
+    .val-work { color: var(--accent-green); }
+    .val-high { color: var(--accent-orange); }
     .val-temp { color: var(--accent-orange); }
     .val-weight { color: var(--text-main); }
     .val-charged { color: var(--accent-green); }
 
-    /* График давления */
-    .chart-wrap { margin-top: 12px; background: #15181d; border-radius: 8px; padding: 6px; border: 1px solid var(--border); }
+    /* График */
+    .chart-wrap { margin-top: 10px; background: #14171c; border-radius: 10px; padding: 6px; border: 1px solid var(--border); }
     canvas { width: 100%; height: 95px; display: block; }
 
-    /* Прогресс заправки */
-    .progress-bg { width: 100%; height: 8px; background: var(--bg-input); border-radius: 4px; overflow: hidden; margin-top: 10px; }
-    .progress-fill { height: 100%; width: 0%; background: var(--accent-green); transition: width 0.2s ease; }
+    /* Прогресс бар */
+    .progress-wrap { margin-top: 10px; }
+    .progress-info { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .progress-bg { width: 100%; height: 8px; background: var(--bg-input); border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent-green); transition: width 0.15s ease-out; }
 
     /* Ввод дозы */
-    .dose-row { display: flex; gap: 8px; margin-bottom: 10px; }
-    .dose-input { flex: 1; background: var(--bg-input); border: 1px solid var(--border); color: #fff; font-size: 22px; font-weight: 700; padding: 10px 12px; border-radius: 10px; text-align: center; width: 100%; }
+    .dose-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .btn-step { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); width: 52px; height: 50px; border-radius: 10px; font-size: 24px; font-weight: 700; cursor: pointer; }
+    .btn-step:active { background: #363d47; }
+    .dose-input { flex: 1; background: var(--bg-input); border: 1px solid var(--border); color: #fff; font-size: 26px; font-weight: 800; height: 50px; border-radius: 10px; text-align: center; width: 100%; }
     .dose-input:focus { outline: none; border-color: var(--accent-orange); }
-    
-    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
-    .btn-preset { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 8px 0; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .btn-preset:active { background: var(--accent-orange); border-color: var(--accent-orange); }
 
-    /* Кнопки управления */
+    /* Главные кнопки */
     .actions-main { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .btn-start { background: var(--accent-green); color: #091a10; border: none; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; }
-    .btn-stop { background: var(--accent-red); color: #fff; border: none; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; }
-    
+    .btn-start { background: var(--accent-green); color: #06180d; border: none; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .btn-start:disabled { background: #26332c; color: #5c7567; cursor: not-allowed; }
+    .btn-stop { background: var(--accent-red); color: #fff; border: none; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .btn-stop:active, .btn-start:active:not(:disabled) { transform: scale(0.98); }
+
+    /* Вспомогательные кнопки */
     .actions-sec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .btn-sec { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 12px 6px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-sec { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 12px 4px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .btn-sec:active { background: #363d47; }
 
     /* Статус бар */
-    .status-bar { text-align: center; font-size: 13px; font-weight: 600; color: var(--text-muted); padding: 6px; background: var(--bg-input); border-radius: 8px; margin-top: 10px; }
-    .status-active { color: var(--accent-green); }
+    .status-bar { text-align: center; font-size: 12px; font-weight: 700; color: var(--text-muted); padding: 9px; background: var(--bg-input); border-radius: 8px; margin-top: 10px; border: 1px solid var(--border); }
+    .status-ok { color: var(--accent-green); border-color: rgba(0, 210, 106, 0.3); }
+    .status-warn { color: var(--accent-orange); border-color: rgba(255, 107, 0, 0.3); }
 
-    /* Сервисная калибровка */
-    .cal-row { display: flex; gap: 8px; margin-top: 8px; }
-    .cal-input { width: 100px; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 8px; border-radius: 8px; text-align: center; font-weight: 700; }
+    /* Сервисная секция */
+    details { margin-top: 2px; }
+    summary { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    summary::-webkit-details-marker { display: none; }
+    .cal-row { display: flex; gap: 8px; margin-top: 10px; }
+    .cal-input { width: 100px; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 10px; border-radius: 8px; text-align: center; font-weight: 700; font-size: 15px; }
   </style>
 </head>
 <body>
 
-  <!-- Верхняя панель -->
   <div class="header">
     <div class="brand">
-      <span>SMART CHARGE</span>
-      <span class="badge-gas">R600a</span>
+      <span>CHARGE</span>
+      <select id="gasSelector" class="gas-select" onchange="onGasChange()">
+        <option value="R600a">R600a</option>
+        <option value="R134a">R134a</option>
+        <option value="R290">R290</option>
+        <option value="R404A">R404A</option>
+      </select>
+      <span id="offlineBadge" class="badge-offline">OFFLINE</span>
     </div>
     <button id="btnConnect" class="btn-ble" onclick="toggleBLE()">Подключить</button>
   </div>
 
-  <!-- Блок 1: Манометр и температура кипения (стиль testo 549i) -->
+  <!-- Блок 1: Контур давления и кипения -->
   <div class="card">
     <div class="card-title">
       <span>КОНТУР ДАВЛЕНИЯ</span>
-      <span id="pMinMax">549i MODE</span>
+      <span id="regimeLabel">АТМОСФЕРА</span>
     </div>
     <div class="metrics-grid">
       <div class="metric-box">
@@ -103,24 +145,24 @@
         <div><span id="valPress" class="metric-val val-pressure">0.00</span><span class="metric-unit">bar</span></div>
       </div>
       <div class="metric-box">
-        <div class="metric-label">Кипение R600a</div>
+        <div class="metric-label" id="tempGasLabel">Кипение R600a</div>
         <div><span id="valTemp" class="metric-val val-temp">-11.7</span><span class="metric-unit">°C</span></div>
       </div>
     </div>
     <div class="chart-wrap">
-      <canvas id="pressChart" width="400" height="95"></canvas>
+      <canvas id="pressChart" width="420" height="95"></canvas>
     </div>
   </div>
 
-  <!-- Блок 2: Весы и дозатор -->
+  <!-- Блок 2: Весы и дозирование -->
   <div class="card">
     <div class="card-title">
-      <span>ВЕСЫ И ДОЗИРОВАНИЕ</span>
-      <span>ТОЧНОСТЬ 0.1 г</span>
+      <span>ВЕСЫ И ДОЗАТОР</span>
+      <span>ШАГ 0.1 г</span>
     </div>
     <div class="metrics-grid">
       <div class="metric-box">
-        <div class="metric-label">Вес баллона</div>
+        <div class="metric-label">Остаток в баллоне</div>
         <div><span id="valWeight" class="metric-val val-weight">0.0</span><span class="metric-unit">г</span></div>
       </div>
       <div class="metric-box">
@@ -128,81 +170,19 @@
         <div><span id="valCharged" class="metric-val val-charged">0.0</span><span class="metric-unit">г</span></div>
       </div>
     </div>
-    <div class="progress-bg">
-      <div id="progressBar" class="progress-fill"></div>
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span>Прогресс заправки</span>
+        <span id="pctText">0%</span>
+      </div>
+      <div class="progress-bg">
+        <div id="progressBar" class="progress-fill"></div>
+      </div>
     </div>
   </div>
 
   <!-- Блок 3: Управление заправкой -->
   <div class="card">
     <div class="card-title"><span>ЗАДАНИЕ ДОЗЫ (ГРАММЫ)</span></div>
+    
     <div class="dose-row">
-      <input type="number" id="targetDose" class="dose-input" value="45" min="1" max="500" step="0.5" />
-    </div>
-    <div class="presets">
-      <button class="btn-preset" onclick="setDose(35)">35 г</button>
-      <button class="btn-preset" onclick="setDose(45)">45 г</button>
-      <button class="btn-preset" onclick="setDose(55)">55 г</button>
-      <button class="btn-preset" onclick="setDose(65)">65 г</button>
-    </div>
-
-    <div class="actions-main">
-      <button class="btn-start" onclick="startCharge()">▶ СТАРТ ЗАПРАВКИ</button>
-      <button class="btn-stop" onclick="sendCmd('STOP')">■ СТОП</button>
-    </div>
-
-    <div class="actions-sec">
-      <button class="btn-sec" onclick="sendCmd('TARE')">ТАРА ВЕСОВ</button>
-      <button class="btn-sec" onclick="sendCmd('ZERO_P')">0.00 BAR</button>
-      <button class="btn-sec" onclick="sendCmd('PURGE')">ПШИК (ПРОДУВ)</button>
-    </div>
-
-    <div id="statusText" class="status-bar">Ожидание подключения Bluetooth...</div>
-  </div>
-
-  <!-- Блок 4: Калибровка весов -->
-  <div class="card">
-    <div class="card-title"><span>СЕРВИС: КАЛИБРОВКА ВЕСОВ</span></div>
-    <div class="cal-row">
-      <input type="number" id="calWeight" class="cal-input" value="200" placeholder="Гиря, г" />
-      <button class="btn-sec" style="flex:1" onclick="calibrateScale()">КАЛИБРОВАТЬ ЭТАЛОНОМ</button>
-    </div>
-  </div>
-
-<script>
-  // UUID совпадают со скетчем ESP32 (Nordic UART Service)
-  const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
-  const RX_UUID      = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
-  const TX_UUID      = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
-
-  let bleDevice = null;
-  let rxCharacteristic = null;
-  let isConnected = false;
-
-  // Буфер для графика давления (последние 100 точек)
-  const MAX_POINTS = 100;
-  let pressHistory = new Array(MAX_POINTS).fill(0);
-
-  async function toggleBLE() {
-    if (isConnected && bleDevice) {
-      bleDevice.gatt.disconnect();
-      return;
-    }
-    try {
-      setStatus("Поиск R600a_Station...");
-      bleDevice = await navigator.bluetooth.requestDevice({
-        filters: [{ name: "R600a_Station" }],
-        optionalServices: [SERVICE_UUID]
-      });
-
-      bleDevice.addEventListener("gattserverdisconnected", onDisconnected);
-      const server = await bleDevice.gatt.connect();
-      const service = await server.getPrimaryService(SERVICE_UUID);
-      
-      rxCharacteristic = await service.getCharacteristic(RX_UUID);
-      const txCharacteristic = await service.getCharacteristic(TX_UUID);
-
-      await txCharacteristic.startNotifications();
-      txCharacteristic.addEventListener("characteristicvaluechanged", handleIncomingData);
-
-      isConnected = true;
