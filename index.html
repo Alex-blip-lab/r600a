@@ -1,188 +1,315 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#121417" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Smart Charge Station</title>
-  <style>
-    :root {
-      --bg-main: #121417;
-      --bg-card: #1c2026;
-      --bg-input: #262b33;
-      --text-main: #f3f5f7;
-      --text-muted: #8b949e;
-      --accent-orange: #ff6b00;
-      --accent-blue: #00a8ff;
-      --accent-cyan: #38bdf8;
-      --accent-green: #00d26a;
-      --accent-red: #ff3b30;
-      --border: #2d333b;
+#include <HX711.h>
+#include <Preferences.h>
+#include <BLEDevice.h>
+#include <BLEServer.h>
+#include <BLEUtils.h>
+#include <BLE2902.h>
+
+// ================= ПИНЫ ESP32 =================
+const int PIN_HX_DOUT = 4;
+const int PIN_HX_SCK  = 5;
+const int PIN_VALVE   = 6;   // MOSFET клапана V1 (логика 3.3 В)
+const int PIN_PRESS   = 1;   // АЦП пин датчика давления (делитель 10к / 20к)
+const int PIN_BAT     = 2;   // АЦП пин контроля заряда АКБ (делитель 33к / 10к)
+const int PIN_BUZZER  = 7;   // Зуммер / светодиод индикации
+
+// ================= НАСТРОЙКИ АКБ (3S Li-Ion: 9.0В = 0%, 12.6В = 100%) =================
+// Для 3S (делитель 33 кОм + 10 кОм): BAT_DIV_RATIO = 4.3, BAT_MIN_V = 9.3, BAT_MAX_V = 12.5
+// Для АКБ шуруповерта 18В (делитель 68 кОм + 10 кОм): BAT_DIV_RATIO = 7.8, BAT_MIN_V = 15.0, BAT_MAX_V = 20.8
+const float BAT_DIV_RATIO = 4.3;
+const float BAT_MIN_V     = 9.3;
+const float BAT_MAX_V     = 12.5;
+
+// ================= НАСТРОЙКИ ДАТЧИКА ДАВЛЕНИЯ (-1 ... +30 БАР) =================
+const float DIVIDER_RATIO = 0.6667; // Делитель 10 кОм + 20 кОм
+const float PRESS_MIN_BAR = -1.0;
+const float PRESS_MAX_BAR = 30.0;
+const float V_MIN = 0.5;
+const float V_MAX = 4.5;
+
+// ================= BLE UUID (Nordic UART Service) =================
+#define SERVICE_UUID           "6E400001-B5A3-F393-E0A9-E50E24DCCA9E"
+#define CHARACTERISTIC_UUID_RX "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"
+#define CHARACTERISTIC_UUID_TX "6E400003-B5A3-F393-E0A9-E50E24DCCA9E"
+
+BLECharacteristic *pTxCharacteristic;
+bool deviceConnected = false;
+String incomingCmd = "";
+bool hasNewCmd = false;
+
+// ================= ПЕРЕМЕННЫЕ СТАНЦИИ =================
+HX711 scale;
+Preferences prefs;
+
+float calFactor = 420.0;
+float targetWeight = 0.0;
+float startWeight = 0.0;
+float chargedWeight = 0.0;
+bool isCharging = false;
+
+const float FINE_ZONE = 4.0;
+const int PULSE_MIN_MS = 25;
+const int PULSE_MAX_MS = 70;
+const int SETTLE_DELAY_MS = 350;
+
+const int PRESS_SAMPLES = 8;
+float pressBuffer[PRESS_SAMPLES];
+int pressIndex = 0;
+float currentPressureBar = 0.0;
+float pressureOffset = 0.0;
+int batteryPercent = 100;
+
+unsigned long lastPressSampleTime = 0;
+unsigned long lastBleUpdate = 0;
+
+class MyServerCallbacks: public BLEServerCallbacks {
+  void onConnect(BLEServer* pServer) { deviceConnected = true; }
+  void onDisconnect(BLEServer* pServer) {
+    deviceConnected = false;
+    if (isCharging) {
+      digitalWrite(PIN_VALVE, LOW);
+      isCharging = false;
     }
+    pServer->startAdvertising();
+  }
+};
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg-main); color: var(--text-main); padding: 12px; max-width: 480px; margin: 0 auto; user-select: none; }
-
-    /* Шапка */
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); gap: 8px; }
-    .brand { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 15px; letter-spacing: 0.3px; }
-    
-    .gas-select {
-      appearance: none;
-      -webkit-appearance: none;
-      background: rgba(255, 107, 0, 0.16);
-      color: var(--accent-orange);
-      border: 1.5px solid var(--accent-orange);
-      padding: 4px 24px 4px 10px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://w3.org' viewBox='0 0 24 24' fill='none' stroke='%23ff6b00' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-      background-repeat: no-repeat;
-      background-position: right 6px center;
-      background-size: 13px;
+class MyCallbacks: public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic *pCharacteristic) {
+    String rxValue = pCharacteristic->getValue().c_str();
+    if (rxValue.length() > 0) {
+      incomingCmd = rxValue;
+      incomingCmd.trim();
+      hasNewCmd = true;
     }
-    .gas-select:focus { outline: none; }
-    .gas-select option { background: #1c2026; color: #f3f5f7; font-weight: 700; }
+  }
+};
 
-    .badge-offline { font-size: 9px; color: var(--accent-green); background: rgba(0, 210, 106, 0.12); padding: 2px 5px; border-radius: 4px; display: none; font-weight: 700; }
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_VALVE, OUTPUT);
+  pinMode(PIN_BUZZER, OUTPUT);
+  digitalWrite(PIN_VALVE, LOW);
+  digitalWrite(PIN_BUZZER, LOW);
 
-    .btn-ble { background: var(--accent-blue); color: #fff; border: none; padding: 9px 12px; border-radius: 9px; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; white-space: nowrap; }
-    .btn-ble:active { transform: scale(0.96); }
-    .btn-ble.connected { background: rgba(0, 210, 106, 0.15); color: var(--accent-green); border: 1px solid var(--accent-green); }
-    .btn-ble.searching { background: rgba(255, 107, 0, 0.18); color: var(--accent-orange); border: 1px solid var(--accent-orange); }
-    .btn-ble.bt-off { background: var(--accent-orange); color: #fff; }
+  prefs.begin("r600station", false);
+  calFactor = prefs.getFloat("calW", 420.0);
+  pressureOffset = prefs.getFloat("offsP", 0.0);
 
-    /* Карточки */
-    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .card-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  autoCalibratePressureOnBoot();
+  updateBatteryPercent();
 
-    /* Показатели */
-    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .metric-box { background: var(--bg-input); padding: 12px; border-radius: 10px; border: 1px solid transparent; }
-    .metric-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
-    .metric-val { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
-    .metric-unit { font-size: 13px; font-weight: 700; color: var(--text-muted); margin-left: 3px; }
-    
-    .val-pressure { color: var(--accent-blue); }
-    .val-vacuum { color: var(--accent-cyan); }
-    .val-work { color: var(--accent-green); }
-    .val-high { color: var(--accent-orange); }
-    .val-temp { color: var(--accent-orange); }
-    .val-weight { color: var(--text-main); }
-    .val-charged { color: var(--accent-green); }
+  scale.begin(PIN_HX_DOUT, PIN_HX_SCK);
+  scale.set_scale(calFactor);
+  delay(400);
+  scale.tare();
 
-    /* График */
-    .chart-wrap { margin-top: 10px; background: #14171c; border-radius: 10px; padding: 6px; border: 1px solid var(--border); }
-    canvas { width: 100%; height: 95px; display: block; }
+  BLEDevice::init("R600a_Station");
+  BLEServer *pServer = BLEDevice::createServer();
+  pServer->setCallbacks(new MyServerCallbacks());
 
-    /* Прогресс бар */
-    .progress-wrap { margin-top: 10px; }
-    .progress-info { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
-    .progress-bg { width: 100%; height: 8px; background: var(--bg-input); border-radius: 4px; overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; background: var(--accent-green); transition: width 0.15s ease-out; }
+  BLEService *pService = pServer->createService(SERVICE_UUID);
+  pTxCharacteristic = pService->createCharacteristic(CHARACTERISTIC_UUID_TX, BLECharacteristic::PROPERTY_NOTIFY);
+  pTxCharacteristic->addDescriptor(new BLE2902());
 
-    /* Ввод дозы */
-    .dose-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-    .btn-step { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); width: 52px; height: 50px; border-radius: 10px; font-size: 24px; font-weight: 700; cursor: pointer; }
-    .btn-step:active { background: #363d47; }
-    .dose-input { flex: 1; background: var(--bg-input); border: 1px solid var(--border); color: #fff; font-size: 26px; font-weight: 800; height: 50px; border-radius: 10px; text-align: center; width: 100%; }
-    .dose-input:focus { outline: none; border-color: var(--accent-orange); }
+  BLECharacteristic *pRxCharacteristic = pService->createCharacteristic(CHARACTERISTIC_UUID_RX, BLECharacteristic::PROPERTY_WRITE);
+  pRxCharacteristic->setCallbacks(new MyCallbacks());
 
-    /* Главные кнопки */
-    .actions-main { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .btn-start { background: var(--accent-green); color: #06180d; border: none; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
-    .btn-start:disabled { background: #26332c; color: #5c7567; cursor: not-allowed; }
-    .btn-stop { background: var(--accent-red); color: #fff; border: none; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
-    .btn-stop:active, .btn-start:active:not(:disabled) { transform: scale(0.98); }
+  pService->start();
+  pServer->getAdvertising()->start();
+  
+  beep(100);
+}
 
-    /* Вспомогательные кнопки */
-    .actions-sec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .btn-sec { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 12px 4px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .btn-sec:active { background: #363d47; }
+void loop() {
+  backgroundTasks();
+  if (isCharging) {
+    runChargingCycle();
+  }
+}
 
-    /* Статус бар */
-    .status-bar { text-align: center; font-size: 12px; font-weight: 700; color: var(--text-muted); padding: 9px; background: var(--bg-input); border-radius: 8px; margin-top: 10px; border: 1px solid var(--border); }
-    .status-ok { color: var(--accent-green); border-color: rgba(0, 210, 106, 0.3); }
-    .status-warn { color: var(--accent-orange); border-color: rgba(255, 107, 0, 0.3); }
+void backgroundTasks() {
+  if (hasNewCmd) {
+    processCommand(incomingCmd);
+    hasNewCmd = false;
+  }
 
-    /* Сервисная секция */
-    details { margin-top: 2px; }
-    summary { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
-    summary::-webkit-details-marker { display: none; }
-    .cal-row { display: flex; gap: 8px; margin-top: 10px; }
-    .cal-input { width: 100px; background: var(--bg-input); border: 1px solid var(--border); color: #fff; padding: 10px; border-radius: 8px; text-align: center; font-weight: 700; font-size: 15px; }
-  </style>
-</head>
-<body>
+  if (millis() - lastPressSampleTime >= 50) {
+    updatePressureFilter();
+    lastPressSampleTime = millis();
+  }
 
-  <div class="header">
-    <div class="brand">
-      <span>CHARGE</span>
-      <select id="gasSelector" class="gas-select" onchange="onGasChange()">
-        <option value="R600a">R600a</option>
-        <option value="R134a">R134a</option>
-        <option value="R290">R290</option>
-        <option value="R404A">R404A</option>
-      </select>
-      <span id="offlineBadge" class="badge-offline">OFFLINE</span>
-    </div>
-    <button id="btnConnect" class="btn-ble" onclick="toggleBLE()">Подключить</button>
-  </div>
+  if (deviceConnected && (millis() - lastBleUpdate >= 200)) {
+    updateBatteryPercent();
+    sendTelemetryBLE();
+    lastBleUpdate = millis();
+  }
+}
 
-  <!-- Блок 1: Контур давления и кипения -->
-  <div class="card">
-    <div class="card-title">
-      <span>КОНТУР ДАВЛЕНИЯ</span>
-      <span id="regimeLabel">АТМОСФЕРА</span>
-    </div>
-    <div class="metrics-grid">
-      <div class="metric-box">
-        <div class="metric-label">Давление (отн.)</div>
-        <div><span id="valPress" class="metric-val val-pressure">0.00</span><span class="metric-unit">bar</span></div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-label" id="tempGasLabel">Кипение R600a</div>
-        <div><span id="valTemp" class="metric-val val-temp">-11.7</span><span class="metric-unit">°C</span></div>
-      </div>
-    </div>
-    <div class="chart-wrap">
-      <canvas id="pressChart" width="420" height="95"></canvas>
-    </div>
-  </div>
+void updateBatteryPercent() {
+  // Усредняем 4 замера, чтобы исключить просадки при импульсах клапана
+  float sumPinV = 0;
+  for (int i = 0; i < 4; i++) {
+    sumPinV += analogReadMilliVolts(PIN_BAT) / 1000.0;
+  }
+  float batVolts = (sumPinV / 4.0) * BAT_DIV_RATIO;
+  int pct = (int)(((batVolts - BAT_MIN_V) / (BAT_MAX_V - BAT_MIN_V)) * 100.0);
+  batteryPercent = constrain(pct, 0, 100);
+}
 
-  <!-- Блок 2: Весы и дозирование -->
-  <div class="card">
-    <div class="card-title">
-      <span>ВЕСЫ И ДОЗАТОР</span>
-      <span>ШАГ 0.1 г</span>
-    </div>
-    <div class="metrics-grid">
-      <div class="metric-box">
-        <div class="metric-label">Остаток в баллоне</div>
-        <div><span id="valWeight" class="metric-val val-weight">0.0</span><span class="metric-unit">г</span></div>
-      </div>
-      <div class="metric-box">
-        <div class="metric-label">Заправлено</div>
-        <div><span id="valCharged" class="metric-val val-charged">0.0</span><span class="metric-unit">г</span></div>
-      </div>
-    </div>
-    <div class="progress-wrap">
-      <div class="progress-info">
-        <span>Прогресс заправки</span>
-        <span id="pctText">0%</span>
-      </div>
-      <div class="progress-bg">
-        <div id="progressBar" class="progress-fill"></div>
-      </div>
-    </div>
-  </div>
+void smartWait(unsigned long durationMs) {
+  unsigned long startWait = millis();
+  while (millis() - startWait < durationMs) {
+    backgroundTasks();
+    if (!isCharging) {
+      digitalWrite(PIN_VALVE, LOW);
+      break;
+    }
+  }
+}
 
-  <!-- Блок 3: Управление заправкой -->
-  <div class="card">
-    <div class="card-title"><span>ЗАДАНИЕ ДОЗЫ (ГРАММЫ)</span></div>
-    
-    <div class="dose-row">
+void runChargingCycle() {
+  float currentWeight = scale.get_units(3);
+  chargedWeight = startWeight - currentWeight;
+  float remaining = targetWeight - chargedWeight;
+
+  if (remaining <= 0.05) {
+    digitalWrite(PIN_VALVE, LOW);
+    isCharging = false;
+    sendTelemetryBLE();
+    sendBleMsg("STATUS:DONE\n");
+    beep(400);
+    return;
+  }
+
+  if (remaining > FINE_ZONE) {
+    digitalWrite(PIN_VALVE, HIGH);
+    smartWait(100);
+  } else {
+    digitalWrite(PIN_VALVE, LOW);
+    int pulseTime = map(remaining * 10, 1, FINE_ZONE * 10, PULSE_MIN_MS, PULSE_MAX_MS);
+    pulseTime = constrain(pulseTime, PULSE_MIN_MS, PULSE_MAX_MS);
+
+    digitalWrite(PIN_VALVE, HIGH);
+    delay(pulseTime);
+    digitalWrite(PIN_VALVE, LOW);
+    smartWait(SETTLE_DELAY_MS);
+  }
+}
+
+float readUncorrectedPressureBar() {
+  float pinVolts = analogReadMilliVolts(PIN_PRESS) / 1000.0;
+  float sensorVolts = pinVolts / DIVIDER_RATIO;
+  return PRESS_MIN_BAR + (sensorVolts - V_MIN) * ((PRESS_MAX_BAR - PRESS_MIN_BAR) / (V_MAX - V_MIN));
+}
+
+float readCorrectedPressureBar() {
+  float bar = readUncorrectedPressureBar() + pressureOffset;
+  return (bar < -1.0) ? -1.0 : bar;
+}
+
+void updatePressureFilter() {
+  pressBuffer[pressIndex] = readCorrectedPressureBar();
+  pressIndex = (pressIndex + 1) % PRESS_SAMPLES;
+  float sum = 0;
+  for (int i = 0; i < PRESS_SAMPLES; i++) sum += pressBuffer[i];
+  currentPressureBar = sum / PRESS_SAMPLES;
+}
+
+void autoCalibratePressureOnBoot() {
+  float sum = 0.0;
+  for (int i = 0; i < 16; i++) {
+    sum += readUncorrectedPressureBar();
+    delay(15);
+  }
+  float avgRawBar = sum / 16.0;
+  if (abs(avgRawBar) <= 0.15) {
+    pressureOffset = -avgRawBar;
+  }
+  float startP = avgRawBar + pressureOffset;
+  for (int i = 0; i < PRESS_SAMPLES; i++) pressBuffer[i] = startP;
+  currentPressureBar = startP;
+}
+
+void manualZeroPressure() {
+  float sum = 0.0;
+  for (int i = 0; i < 16; i++) {
+    sum += readUncorrectedPressureBar();
+    delay(10);
+  }
+  pressureOffset = -(sum / 16.0);
+  prefs.putFloat("offsP", pressureOffset);
+  for (int i = 0; i < PRESS_SAMPLES; i++) pressBuffer[i] = 0.0;
+  currentPressureBar = 0.0;
+  sendBleMsg("STATUS:ZERO_P_OK\n");
+  beep(80);
+}
+
+void sendTelemetryBLE() {
+  static float lastWeight = 0.0;
+  if (scale.is_ready()) {
+    lastWeight = scale.get_units(1);
+  }
+  float dispChg = isCharging ? (startWeight - lastWeight) : chargedWeight;
+  if (dispChg < 0) dispChg = 0.0;
+  float showP = (abs(currentPressureBar) < 0.005) ? 0.0 : currentPressureBar;
+
+  // Формат: W:125.4 | C:12.0 | P:-0.45 | B:88
+  String msg = "W:" + String(lastWeight, 1) +
+               " | C:" + String(dispChg, 1) +
+               " | P:" + String(showP, 2) +
+               " | B:" + String(batteryPercent) + "\n";
+  sendBleMsg(msg);
+}
+
+void sendBleMsg(String text) {
+  if (deviceConnected) {
+    pTxCharacteristic->setValue(text.c_str());
+    pTxCharacteristic->notify();
+  }
+}
+
+void processCommand(String cmd) {
+  if (cmd.startsWith("START:")) {
+    targetWeight = cmd.substring(6).toFloat();
+    if (targetWeight > 0.5) {
+      startWeight = scale.get_units(5);
+      chargedWeight = 0.0;
+      isCharging = true;
+      sendBleMsg("STATUS:CHARGING\n");
+      beep(80);
+    }
+  } else if (cmd == "STOP") {
+    digitalWrite(PIN_VALVE, LOW);
+    isCharging = false;
+    sendBleMsg("STATUS:STOPPED\n");
+    beep(150);
+  } else if (cmd == "TARE") {
+    scale.tare();
+    sendBleMsg("STATUS:TARE_OK\n");
+    beep(60);
+  } else if (cmd == "ZERO_P") {
+    manualZeroPressure();
+  } else if (cmd == "PURGE") {
+    digitalWrite(PIN_VALVE, HIGH);
+    delay(120);
+    digitalWrite(PIN_VALVE, LOW);
+    sendBleMsg("STATUS:PURGE_OK\n");
+  } else if (cmd.startsWith("CAL:")) {
+    float knownWeight = cmd.substring(4).toFloat();
+    if (knownWeight > 10.0) {
+      long raw = scale.get_value(10);
+      calFactor = (float)raw / knownWeight;
+      scale.set_scale(calFactor);
+      prefs.putFloat("calW", calFactor);
+      sendBleMsg("STATUS:CAL_OK\n");
+      beep(150);
+    }
+  }
+}
+
+void beep(int ms) {
+  digitalWrite(PIN_BUZZER, HIGH);
+  delay(ms);
+  digitalWrite(PIN_BUZZER, LOW);
+}
