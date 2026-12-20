@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#121417" />
   <title>Smart Charge</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body { background: #121417; color: #f3f5f7; padding: 12px; max-width: 480px; margin: 0 auto; user-select: none; }
     .hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #2d333b; gap: 6px; }
     .sel { background: #2b1d14; color: #ff6b00; border: 1.5px solid #ff6b00; padding: 6px 10px; border-radius: 8px; font-size: 14px; font-weight: 800; }
-    .bat { background: #262b33; border: 1px solid #2d333b; padding: 6px 8px; border-radius: 8px; font-size: 12px; font-weight: 800; color: #8b949e; }
-    .btn { background: #00a8ff; color: #fff; border: none; padding: 8px 11px; border-radius: 9px; font-weight: 700; font-size: 12px; }
+    .bat { display: none; background: #262b33; border: 1px solid #2d333b; padding: 6px 8px; border-radius: 8px; font-size: 12px; font-weight: 800; color: #00d26a; }
+    .bat.mid { color: #ff6b00; border-color: rgba(255, 107, 0, 0.4); }
+    .bat.low { color: #ff3b30; border-color: rgba(255, 59, 48, 0.5); }
+    .btn { background: #00a8ff; color: #fff; border: none; padding: 8px 11px; border-radius: 9px; font-weight: 700; font-size: 12px; cursor: pointer; }
     .btn.ok { background: #0d2b1d; color: #00d26a; border: 1px solid #00d26a; }
     .card { background: #1c2026; border: 1px solid #2d333b; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .ct { font-size: 11px; color: #8b949e; margin-bottom: 10px; display: flex; justify-content: space-between; text-transform: uppercase; }
@@ -23,16 +26,16 @@
     .unit { font-size: 13px; color: #8b949e; margin-left: 3px; }
     .rem-box { background: #262b33; padding: 14px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
     .pbg { width: 100%; height: 8px; background: #262b33; border-radius: 4px; overflow: hidden; margin-top: 8px; }
-    .pfill { height: 100%; width: 0%; background: #00d26a; }
+    .pfill { height: 100%; width: 0%; background: #00d26a; transition: width 0.15s ease; }
     .drow { display: flex; gap: 8px; margin-bottom: 12px; }
-    .bstep { background: #262b33; border: 1px solid #2d333b; color: #fff; width: 52px; height: 50px; border-radius: 10px; font-size: 24px; font-weight: 700; }
+    .bstep { background: #262b33; border: 1px solid #2d333b; color: #fff; width: 52px; height: 50px; border-radius: 10px; font-size: 24px; font-weight: 700; cursor: pointer; }
     .dinp { flex: 1; background: #262b33; border: 1px solid #2d333b; color: #fff; font-size: 26px; font-weight: 800; height: 50px; border-radius: 10px; text-align: center; width: 100%; }
     .amain { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .bstart { background: #00d26a; color: #06180d; border: none; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 800; }
-    .bstart:disabled { background: #26332c; color: #5c7567; }
-    .bstop { background: #ff3b30; color: #fff; border: none; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 800; }
+    .bstart { background: #00d26a; color: #06180d; border: none; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .bstart:disabled { background: #26332c; color: #5c7567; cursor: not-allowed; }
+    .bstop { background: #ff3b30; color: #fff; border: none; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
     .asec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .bsec { background: #262b33; border: 1px solid #2d333b; color: #fff; padding: 12px 4px; border-radius: 10px; font-size: 11px; font-weight: 700; }
+    .bsec { background: #262b33; border: 1px solid #2d333b; color: #fff; padding: 12px 4px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .stat { text-align: center; font-size: 12px; font-weight: 700; color: #8b949e; padding: 9px; background: #262b33; border-radius: 8px; margin-top: 10px; }
     .modal { position: fixed; inset: 0; background: rgba(10,12,15,0.9); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 99; }
     .mcard { background: #1c2026; border: 1.5px solid #00a8ff; border-radius: 18px; padding: 22px; max-width: 350px; width: 100%; text-align: center; }
@@ -60,7 +63,7 @@
     </select>
   </div>
   <div style="display:flex; align-items:center; gap:6px;">
-    <div class="bat">АКБ: <span id="vBat">--%</span></div>
+    <div id="batBox" class="bat">АКБ: <span id="vBat">--%</span></div>
     <button id="bConn" class="btn" onclick="toggleBLE()">Подключить</button>
   </div>
 </div>
@@ -159,10 +162,3 @@ document.getElementById("bPurge").onclick = () => sendCmd("PURGE");
 
 async function toggleBLE() {
   if (isConn && dev) { dev.gatt.disconnect(); return; }
-  if (!navigator.bluetooth) { document.getElementById("stat").textContent = "Нужен Chrome Android или Bluefy iOS"; return; }
-  try {
-    document.getElementById("stat").textContent = "Поиск R600a_Station...";
-    dev = await navigator.bluetooth.requestDevice({ filters: [{ name: "R600a_Station" }], optionalServices: [UUID_S] });
-    dev.addEventListener("gattserverdisconnected", () => {
-      isConn = false;
-      document.getElementById("bConn").textContent = "Подключить";
