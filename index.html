@@ -22,6 +22,8 @@
     .lbl { font-size: 11px; color: #8b949e; margin-bottom: 4px; }
     .val { font-size: 30px; font-weight: 800; }
     .p-col { color: #00a8ff; }
+    .p-vac { color: #38bdf8; }
+    .p-wrk { color: #00d26a; }
     .t-col { color: #ff6b00; }
     .unit { font-size: 13px; color: #8b949e; margin-left: 3px; }
     .rem-box { background: #262b33; padding: 14px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
@@ -34,7 +36,10 @@
     .bstop { background: #ff3b30; color: #fff; border: none; padding: 16px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
     .asec { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
     .bsec { background: #262b33; border: 1px solid #2d333b; color: #fff; padding: 12px 4px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .bsec.on { border-color: #00d26a; color: #00d26a; background: #0d2b1d; }
     .stat { text-align: center; font-size: 12px; font-weight: 700; color: #8b949e; padding: 9px; background: #262b33; border-radius: 8px; margin-top: 10px; }
+    .stat.ok { color: #00d26a; }
+    .stat.warn { color: #ff6b00; }
     summary { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #8b949e; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
     summary::-webkit-details-marker { display: none; }
     .cal-row { display: flex; gap: 8px; margin-top: 10px; }
@@ -114,6 +119,9 @@
       <button class="bsec" onclick="sendCmd('PURGE')">ПШИК</button>
     </div>
     <div class="cal-row">
+      <button id="bAutoP" class="bsec on" style="width:100%" onclick="sendCmd('AUTOPURGE_TOGGLE')">АВТОПШИК (-0.90 BAR / 2 СЕК): ВКЛ</button>
+    </div>
+    <div class="cal-row">
       <input type="number" id="canW" class="cal-inp" value="105" placeholder="Пустой, г" />
       <button class="bsec" style="flex:1" onclick="sendCmd('CANTARE:'+Number(document.getElementById('canW').value).toFixed(1))">ВЕС ПУСТОГО БАЛЛОНА</button>
     </div>
@@ -159,11 +167,31 @@ function getTemp(bar, g) {
   return tArr[0].toFixed(1);
 }
 
+function updatePressBox(strVal, p) {
+  var pEl = document.getElementById("vPress");
+  var rEl = document.getElementById("regLbl");
+  pEl.textContent = strVal;
+  document.getElementById("vTemp").textContent = getTemp(p, curGas);
+
+  if (p <= -0.90) {
+    pEl.className = "val p-vac";
+    rEl.textContent = "ВАКУУМ (АВТОПШИК)";
+  } else if (p < -0.12) {
+    pEl.className = "val p-wrk";
+    rEl.textContent = "ВАКУУМ / ВСАС";
+  } else if (Math.abs(p) <= 0.12) {
+    pEl.className = "val p-col";
+    rEl.textContent = "АТМОСФЕРА";
+  } else {
+    pEl.className = "val t-col";
+    rEl.textContent = "ИЗБЫТОЧНОЕ ДАВЛ.";
+  }
+}
+
 function refreshView(changeDose) {
   curGas = document.getElementById("gasSel").value;
-  var newT = getTemp(curP, curGas);
   document.getElementById("tLbl").textContent = "Кипение " + curGas;
-  document.getElementById("vTemp").textContent = newT;
+  updatePressBox(curP.toFixed(2), curP);
   if (changeDose) {
     document.getElementById("tDose").value = DEF_DOSE[curGas];
   }
@@ -189,6 +217,7 @@ function onBleDisconnect() {
   document.getElementById("bConn").className = "btn";
   document.getElementById("bStart").disabled = true;
   document.getElementById("batBox").style.display = "none";
+  document.getElementById("stat").className = "stat";
   document.getElementById("stat").textContent = "Отключено";
 }
 
@@ -210,6 +239,7 @@ async function toggleBLE() {
     document.getElementById("bConn").className = "btn ok";
     document.getElementById("bStart").disabled = false;
     document.getElementById("batBox").style.display = "block";
+    document.getElementById("stat").className = "stat ok";
     document.getElementById("stat").textContent = "Станция подключена";
   } catch (err) {
     document.getElementById("stat").textContent = "Отменено или BT выключен";
@@ -219,7 +249,13 @@ async function toggleBLE() {
 function parseLine(s) {
   s = s.trim();
   if (!s) return;
-  if (s.indexOf("STATUS:") === 0) { document.getElementById("stat").textContent = s.replace("STATUS:", ""); return; }
+  if (s.indexOf("STATUS:") === 0) {
+    var msg = s.replace("STATUS:", "");
+    var stEl = document.getElementById("stat");
+    stEl.textContent = msg;
+    stEl.className = (msg.indexOf("Готово") >= 0 || msg.indexOf("выполнена") >= 0 || msg.indexOf("ВКЛЮЧЕН") >= 0) ? "stat ok" : "stat warn";
+    return;
+  }
   var parts = s.split("|");
   for (var i = 0; i < parts.length; i++) {
     var kv = parts[i].trim().split(":");
@@ -227,6 +263,12 @@ function parseLine(s) {
       var k = kv[0], v = kv[1];
       if (k === "R") document.getElementById("vRem").textContent = v;
       if (k === "PR") document.getElementById("pBar").style.width = v + "%";
+      if (k === "AP") {
+        var apBtn = document.getElementById("bAutoP");
+        var isOn = (v === "1");
+        apBtn.textContent = isOn ? "АВТОПШИК (-0.90 BAR / 2 СЕК): ВКЛ" : "АВТОПШИК (-0.90 BAR / 2 СЕК): ВЫКЛ";
+        apBtn.className = isOn ? "bsec on" : "bsec";
+      }
       if (k === "B") {
         var pct = parseInt(v, 10);
         var bBox = document.getElementById("batBox");
@@ -236,8 +278,7 @@ function parseLine(s) {
       }
       if (k === "P") {
         curP = parseFloat(v) || 0;
-        document.getElementById("vPress").textContent = v;
-        document.getElementById("vTemp").textContent = getTemp(curP, curGas);
+        updatePressBox(v, curP);
       }
     }
   }
