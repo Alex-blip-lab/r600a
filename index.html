@@ -99,7 +99,7 @@
     </div>
     <div class="metric">
       <div class="metric-lbl">T кипения R600a</div>
-      <div class="metric-val" id="valBoil" style="color:#4dd0e1">-11.7 °C</div>
+      <div class="metric-val" id="valBoil" style="color:#4dd0e1">-11.8 °C</div>
       <div class="metric-sub">По кривой насыщения</div>
     </div>
     <div class="metric">
@@ -109,7 +109,7 @@
     </div>
     <div class="metric">
       <div class="metric-lbl">Перегрев (протяг ΔT)</div>
-      <div class="metric-val" id="valSH" style="color:var(--blue)">+33.7 °C</div>
+      <div class="metric-val" id="valSH" style="color:var(--blue)">+33.8 °C</div>
       <div class="metric-sub" id="shHint">Норма: 4.0 – 6.0 °C</div>
     </div>
     <div class="metric wide">
@@ -130,9 +130,9 @@
   <div class="card-title">1. Фреон и вес по шильдику (заправка R600a)</div>
   <div class="gas-grid">
     <button class="gas-btn" onclick="selectFactoryGas('R600a', this)">R600a<small>Штатно 100%</small></button>
-    <button class="gas-btn active" onclick="selectFactoryGas('R134a', this)">R134a<small>Переход 42%</small></button>
-    <button class="gas-btn" onclick="selectFactoryGas('R12', this)">R12<small>Переход 38%</small></button>
-    <button class="gas-btn" onclick="selectFactoryGas('R22', this)">R22<small>Переход 41%</small></button>
+    <button class="gas-btn active" onclick="selectFactoryGas('R134a', this)">R134a<small>Переход 37%</small></button>
+    <button class="gas-btn" onclick="selectFactoryGas('R12', this)">R12<small>Переход 35%</small></button>
+    <button class="gas-btn" onclick="selectFactoryGas('R22', this)">R22<small>Переход 38%</small></button>
   </div>
 
   <div class="row">
@@ -151,10 +151,9 @@
   </div>
 
   <div id="retrofitNotice" style="font-size:12px; color:var(--orange); margin-bottom:4px; text-align:center;">
-    ⚡ Пересчет ретрофита R134a → R600a (коэф. 0.42)
+    ⚡ Пересчет R134a → R600a: старт 37%, макс 42%
   </div>
 </div>
-
 <div class="card">
   <div class="card-title">2. Режим заправки</div>
   
@@ -165,8 +164,8 @@
 
   <div id="autoBlock">
     <div class="calc-box">
-      <div>Стартовая база R600a: <span id="outBaseAuto" style="color:var(--accent)">42.0 г</span></div>
-      <div>Потолок защиты (макс): <span id="outMaxAuto" style="color:var(--orange)">45.0 г</span></div>
+      <div>Стартовая база R600a: <span id="outBaseAuto" style="color:var(--accent)">37.0 г</span></div>
+      <div>Потолок защиты (макс): <span id="outMaxAuto" style="color:var(--orange)">42.0 г</span></div>
     </div>
     <button id="btnStartStop" class="btn-main" onclick="toggleAutoProcess()">ЗАПУСТИТЬ АВТО-ЗАПРАВКУ</button>
   </div>
@@ -174,10 +173,10 @@
   <div id="manualBlock" class="hidden">
     <div class="manual-rec-box">
       <div class="manual-rec-title">Рекомендуемая стартовая доза R600a</div>
-      <div class="manual-rec-val" id="outBaseManual">42.0 г</div>
-      <div class="manual-rec-sub" id="outSubManual">Потолок защиты при доводке: до 45.0 г</div>
+      <div class="manual-rec-val" id="outBaseManual">37.0 г</div>
+      <div class="manual-rec-sub" id="outSubManual">Потолок защиты при доводке: до 42.0 г</div>
     </div>
-    <button class="btn-main blue" onclick="startManualBaseFill()">ЗАЛИТЬ СТАРТОВУЮ ДОЗУ (<span id="btnManualMass">42.0</span> г)</button>
+    <button class="btn-main blue" onclick="startManualBaseFill()">ЗАЛИТЬ СТАРТОВУЮ ДОЗУ (<span id="btnManualMass">37.0</span> г)</button>
     <div class="row" style="margin-top:8px;">
       <button class="btn-sec pshik" onclick="manualPshik(0.5)">Пшик +0.5 г</button>
       <button class="btn-sec pshik" onclick="manualPshik(1.5)">Пшик +1.5 г</button>
@@ -197,13 +196,13 @@
 </div>
 <script>
 const GAS_PROFILES = {
-  "R600a": { base: 1.00, max: 1.05, isRetrofit: false, desc: "Штатный газ R600a (заправка 1:1 по весу)" },
-  "R134a": { base: 0.42, max: 0.45, isRetrofit: true,  desc: "⚡ Пересчет ретрофита R134a → R600a (коэф. 0.42)" },
-  "R12":   { base: 0.38, max: 0.42, isRetrofit: true,  desc: "⚡ Пересчет ретрофита R12 → R600a (коэф. 0.38)" },
-  "R22":   { base: 0.41, max: 0.45, isRetrofit: true,  desc: "⚡ Пересчет ретрофита R22 → R600a (коэф. 0.41)" }
+  "R600a": { base: 1.00, max: 1.03, isRetrofit: false, desc: "Штатный газ R600a (заправка 1:1 по весу)" },
+  "R134a": { base: 0.37, max: 0.42, isRetrofit: true,  desc: "⚡ Пересчет R134a → R600a: старт 37%, макс 42%" },
+  "R12":   { base: 0.35, max: 0.40, isRetrofit: true,  desc: "⚡ Пересчет R12 → R600a: старт 35%, макс 40%" },
+  "R22":   { base: 0.38, max: 0.42, isRetrofit: true,  desc: "⚡ Пересчет R22 → R600a: старт 38%, макс 42%" }
 };
 
-let currentGas = "R134a", workMode = "AUTO", baseDose = 42.0, maxDose = 45.0;
+let currentGas = "R134a", workMode = "AUTO", baseDose = 37.0, maxDose = 42.0;
 let state = { weight: 450.0, dosed: 0.0, pressure: 0.00, tempPipe: 22.0 };
 let auto = { running: false, phase: "IDLE", soakEndTime: 0, trimCount: 0, loopId: null };
 let manualTarget = 0, soundEnabled = true, audioCtx = null;
@@ -386,19 +385,20 @@ function syncSimLabels() {
 function runSimPhysics() {
   if (!simMode) return;
   if (state.dosed < simTargetDose) {
-    const step = Math.min(1.4, +(simTargetDose - state.dosed).toFixed(1));
+    const step = Math.min(1.2, +(simTargetDose - state.dosed).toFixed(1));
     state.dosed = +(state.dosed + step).toFixed(1);
     state.weight = +(state.weight - step).toFixed(1);
-    state.pressure = Math.min(0.8, +(state.pressure + 0.02).toFixed(2));
+    state.pressure = Math.min(0.6, +(state.pressure + 0.015).toFixed(2));
   } else if (state.dosed > 0) {
-    const targetP = -0.38 + (state.dosed / (maxDose || 45)) * 0.06;
-    state.pressure = +(state.pressure + (targetP - state.pressure) * 0.08).toFixed(2);
+    const targetP = -0.38 + (state.dosed / (maxDose || 42)) * 0.05;
+    state.pressure = +(state.pressure + (targetP - state.pressure) * 0.1).toFixed(2);
   }
   if (state.dosed > 5) {
-    const fillRatio = state.dosed / (maxDose || 45);
+    const idealDose = (baseDose + maxDose) / 2;
+    const fillRatio = state.dosed / (idealDose || 39.5);
     const tBoil = calcBoilR600a(state.pressure);
-    const eqTemp = tBoil + (1.08 - fillRatio) * 55.0;
-    state.tempPipe = +(state.tempPipe + (eqTemp - state.tempPipe) * 0.06).toFixed(1);
+    const eqTemp = tBoil + 5.0 + (1.0 - fillRatio) * 45.0;
+    state.tempPipe = +(state.tempPipe + (eqTemp - state.tempPipe) * 0.12).toFixed(1);
   }
   document.getElementById('simPipeSlider').value = state.tempPipe;
   document.getElementById('simPressSlider').value = state.pressure;
@@ -418,14 +418,13 @@ function sendCmd(obj) {
   if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
 }
 
-// Точная формула кривой насыщения изобутана (R600a) по избыточному давлению (бар)
 function calcBoilR600a(bar) {
-  const pAbs = bar + 1.013;
+  const pAbs = bar + 1.01325;
   if (pAbs <= 0.12) return -52.0;
-  const A = 3.93646;
-  const B = 882.80;
-  const C = -33.15;
-  const t = (B / (A - Math.log10(pAbs))) - 273.15 - C;
+  const A = 3.83744;
+  const B = 857.73;
+  const C = 235.63;
+  const t = (B / (A - Math.log10(pAbs))) - C;
   return +t.toFixed(1);
 }
 
@@ -486,7 +485,7 @@ function runAutoStateMachine() {
   if (auto.phase === "BASE_FILL") {
     document.getElementById('phaseLabel').innerText = `Фаза 1: Залив базы (${state.dosed.toFixed(1)} / ${baseDose} г)`;
     document.getElementById('timerLabel').innerText = "Клапан дозирует...";
-    if (state.dosed >= (baseDose - 0.2)) { auto.phase = "SOAKING"; auto.soakEndTime = Date.now() + (soakMin * 60000) / scale; }
+    if (state.dosed >= (baseDose - 0.1)) { auto.phase = "SOAKING"; auto.soakEndTime = Date.now() + (soakMin * 60000) / scale; }
   } else if (auto.phase === "SOAKING") {
     const left = auto.soakEndTime - Date.now();
     if (left > 0) {
@@ -497,7 +496,7 @@ function runAutoStateMachine() {
       stopAutoProcess(`УСПЕШНО ЗАПРАВЛЕНО! (ΔT = ${sh} °C)`, 'OK');
     } else {
       auto.trimCount++;
-      const stepG = Math.min(1.5, +(maxDose - state.dosed).toFixed(1));
+      const stepG = Math.min(0.8, +(maxDose - state.dosed).toFixed(1));
       sendCmd({ cmd: "pshik", g: stepG });
       auto.soakEndTime = Date.now() + (360000) / scale;
       document.getElementById('phaseLabel').innerText = `Фаза 3: Авто-пшик #${auto.trimCount} (+${stepG} г)`;
