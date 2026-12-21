@@ -1,1 +1,24 @@
-edb6ad83aeda931c1e83c12132a07956463e0176
+{
+  "name": "Smart Charge Station",
+  "short_name": "Smart Charge",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121417",
+  "theme_color": "#121417",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "671x671",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
