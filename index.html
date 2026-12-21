@@ -135,7 +135,7 @@
   </div>
 
   <div id="retrofitNotice" style="font-size:12px; color:var(--orange); margin-bottom:4px; text-align:center;">
-    ⚡ Включен пересчет ретрофита R134a → R600a (коэф. 0.42)
+    ⚡ Пересчет ретрофита R134a → R600a (коэф. 0.42)
   </div>
 </div>
 
@@ -182,19 +182,15 @@
 <script>
 const GAS_PROFILES = {
   "R600a": { base: 1.00, max: 1.05, isRetrofit: false, desc: "Штатный газ R600a (заправка 1:1 по весу)" },
-  "R134a": { base: 0.42, max: 0.45, isRetrofit: true,  desc: "⚡ Включен пересчет ретрофита R134a → R600a (коэф. 0.42)" },
-  "R12":   { base: 0.38, max: 0.42, isRetrofit: true,  desc: "⚡ Включен пересчет ретрофита R12 → R600a (коэф. 0.38)" },
-  "R22":   { base: 0.41, max: 0.45, isRetrofit: true,  desc: "⚡ Включен пересчет ретрофита R22 → R600a (коэф. 0.41)" }
+  "R134a": { base: 0.42, max: 0.45, isRetrofit: true,  desc: "⚡ Пересчет ретрофита R134a → R600a (коэф. 0.42)" },
+  "R12":   { base: 0.38, max: 0.42, isRetrofit: true,  desc: "⚡ Пересчет ретрофита R12 → R600a (коэф. 0.38)" },
+  "R22":   { base: 0.41, max: 0.45, isRetrofit: true,  desc: "⚡ Пересчет ретрофита R22 → R600a (коэф. 0.41)" }
 };
 
-let currentGas = "R134a";
-let workMode = "AUTO";
-let baseDose = 42.0;
-let maxDose = 45.0;
-
+let currentGas = "R134a", workMode = "AUTO", baseDose = 42.0, maxDose = 45.0;
 let state = { weight: 450.0, dosed: 0.0, pressure: 0.00, tempPipe: 22.0 };
 let auto = { running: false, phase: "IDLE", soakEndTime: 0, trimCount: 0, loopId: null };
-let simMode = false, simTickId = null, simTargetDose = 0, ws = null, wakeLock = null;
+let simMode = false, simTickId = null, simTargetDose = 0, ws = null;
 
 function connectWS() {
   if (simMode) return;
@@ -214,33 +210,32 @@ function connectWS() {
     };
     ws.onmessage = (e) => {
       if (simMode) return;
-      const data = JSON.parse(e.data);
-      if (data.weight !== undefined) state.weight = data.weight;
-      if (data.dosed !== undefined) state.dosed = data.dosed;
-      if (data.pressure !== undefined) state.pressure = data.pressure;
-      if (data.tempPipe !== undefined) state.tempPipe = data.tempPipe;
+      const d = JSON.parse(e.data);
+      if (d.weight !== undefined) state.weight = d.weight;
+      if (d.dosed !== undefined) state.dosed = d.dosed;
+      if (d.pressure !== undefined) state.pressure = d.pressure;
+      if (d.tempPipe !== undefined) state.tempPipe = d.tempPipe;
       updateUI();
     };
   } catch (err) {}
 }
 
 function setWorkMode(mode) {
-  if (auto.running) return alert("Сначала остановите текущий процесс заправки!");
+  if (auto.running) return alert("Сначала остановите текущий процесс!");
   workMode = mode;
   document.getElementById('btnModeAuto').classList.toggle('active', mode === 'AUTO');
   document.getElementById('btnModeManual').classList.toggle('active', mode === 'MANUAL');
   document.getElementById('autoBlock').classList.toggle('hidden', mode !== 'AUTO');
   document.getElementById('manualBlock').classList.toggle('hidden', mode !== 'MANUAL');
   document.querySelectorAll('.auto-only').forEach(el => el.classList.toggle('hidden', mode !== 'AUTO'));
-
   document.getElementById('phaseLabel').innerText = mode === 'AUTO' ? "Готов к авто-заправке" : "Готов к ручной заправке";
   document.getElementById('timerLabel').innerText = mode === 'AUTO'
-    ? "Автомат сам зальет базу и доведет систему по протягу"
-    : "Залейте рекомендуемую базу, затем доводите пшиками по протягу";
+    ? "Автомат сам зальет базу и доведет по протягу"
+    : "Залейте базу, затем доводите пшиками";
 }
 
 function selectFactoryGas(gas, btnEl) {
-  if (auto.running) return alert("Сначала остановите текущий цикл заправки!");
+  if (auto.running) return alert("Сначала остановите процесс!");
   currentGas = gas;
   document.querySelectorAll('.gas-btn').forEach(b => b.classList.remove('active'));
   btnEl.classList.add('active');
@@ -252,19 +247,15 @@ function recalc() {
   const prof = GAS_PROFILES[currentGas];
   baseDose = +(mass * prof.base).toFixed(1);
   maxDose  = +(mass * prof.max).toFixed(1);
-
   document.getElementById('massLabel').innerText = `Вес ${currentGas} по шильдику (г)`;
-  const noticeEl = document.getElementById('retrofitNotice');
-  noticeEl.innerText = prof.desc;
-  noticeEl.style.color = prof.isRetrofit ? "var(--orange)" : "var(--accent)";
-
+  const n = document.getElementById('retrofitNotice');
+  n.innerText = prof.desc;
+  n.style.color = prof.isRetrofit ? "var(--orange)" : "var(--accent)";
   document.getElementById('outBaseAuto').innerText = baseDose.toFixed(1) + " г";
   document.getElementById('outMaxAuto').innerText  = maxDose.toFixed(1) + " г";
   document.getElementById('outBaseManual').innerText = baseDose.toFixed(1) + " г";
   document.getElementById('btnManualMass').innerText = baseDose.toFixed(1);
-  document.getElementById('outSubManual').innerText  = prof.isRetrofit
-    ? `Потолок защиты при доводке: до ${maxDose.toFixed(1)} г`
-    : `Штатная норма: ${baseDose.toFixed(1)} г (макс. ${maxDose.toFixed(1)} г)`;
+  document.getElementById('outSubManual').innerText = `Потолок защиты при доводке: до ${maxDose.toFixed(1)} г`;
 }
 
 function startManualBaseFill() {
@@ -272,43 +263,33 @@ function startManualBaseFill() {
   if (simMode && state.dosed >= baseDose) state.dosed = 0;
   sendCmd({ cmd: "CHARGE_MASS", target_g: baseDose });
   document.getElementById('phaseLabel').innerText = `Ручной залив базы: ${baseDose.toFixed(1)} г`;
-  document.getElementById('timerLabel').innerText = "После залива дайте компрессору протянуть испаритель и доводите пшиками";
+  document.getElementById('timerLabel').innerText = "После залива ждите протяг и доводите пшиками";
 }
 
-function manualPshik(grams) {
-  sendCmd({ cmd: "pshik", g: grams });
-  document.getElementById('phaseLabel').innerText = `Ручной пшик +${grams} г`;
-  document.getElementById('timerLabel').innerText = `Следите за перегревом ΔT (цель: 4.0 – 6.0 °C)`;
+function manualPshik(g) {
+  sendCmd({ cmd: "pshik", g: g });
+  document.getElementById('phaseLabel').innerText = `Ручной пшик +${g} г`;
+  document.getElementById('timerLabel').innerText = "Следите за ΔT (цель: 4.0 – 6.0 °C)";
 }
 
 function manualStop() {
   sendCmd({ cmd: "STOP" });
-  document.getElementById('phaseLabel').innerText = "Клапан принудительно закрыт";
+  document.getElementById('phaseLabel').innerText = "Клапан закрыт";
   document.getElementById('timerLabel').innerText = `Текущая доза: ${state.dosed.toFixed(1)} г`;
 }
-
 function toggleSim() {
   simMode = !simMode;
   const btn = document.getElementById('simBtn');
   const panel = document.getElementById('simPanel');
   const badge = document.getElementById('connBadge');
-
   if (simMode) {
-    btn.innerText = "🛠 Симулятор: ВКЛ";
-    btn.classList.add('active');
-    panel.classList.add('show');
-    badge.innerText = "SIMULATOR";
-    badge.classList.add('online');
-    resetSim();
-    simTickId = setInterval(runSimPhysics, 250);
+    btn.innerText = "🛠 Симулятор: ВКЛ"; btn.classList.add('active'); panel.classList.add('show');
+    badge.innerText = "SIMULATOR"; badge.classList.add('online');
+    resetSim(); simTickId = setInterval(runSimPhysics, 250);
   } else {
-    btn.innerText = "🛠 Симулятор: ВЫКЛ";
-    btn.classList.remove('active');
-    panel.classList.remove('show');
-    badge.innerText = "OFFLINE";
-    badge.classList.remove('online');
-    clearInterval(simTickId);
-    connectWS();
+    btn.innerText = "🛠 Симулятор: ВЫКЛ"; btn.classList.remove('active'); panel.classList.remove('show');
+    badge.innerText = "OFFLINE"; badge.classList.remove('online');
+    clearInterval(simTickId); connectWS();
   }
 }
 
@@ -318,15 +299,13 @@ function resetSim() {
   simTargetDose = 0;
   document.getElementById('simPipeSlider').value = 22.0;
   document.getElementById('simPressSlider').value = -0.35;
-  syncSimLabels();
-  updateUI();
+  syncSimLabels(); updateUI();
 }
 
 function manualSimAdjust() {
   state.tempPipe = parseFloat(document.getElementById('simPipeSlider').value);
   state.pressure = parseFloat(document.getElementById('simPressSlider').value);
-  syncSimLabels();
-  updateUI();
+  syncSimLabels(); updateUI();
 }
 
 function syncSimLabels() {
@@ -348,25 +327,22 @@ function runSimPhysics() {
   if (state.dosed > 5) {
     const fillRatio = state.dosed / (maxDose || 45);
     const tBoil = calcBoilR600a(state.pressure);
-    const equilibriumPipeTemp = tBoil + (1.08 - fillRatio) * 55.0;
-    state.tempPipe = +(state.tempPipe + (equilibriumPipeTemp - state.tempPipe) * 0.06).toFixed(1);
+    const eqTemp = tBoil + (1.08 - fillRatio) * 55.0;
+    state.tempPipe = +(state.tempPipe + (eqTemp - state.tempPipe) * 0.06).toFixed(1);
   }
   document.getElementById('simPipeSlider').value = state.tempPipe;
   document.getElementById('simPressSlider').value = state.pressure;
-  syncSimLabels();
-  updateUI();
+  syncSimLabels(); updateUI();
 }
 
 function sendCmd(obj) {
   if (simMode) {
     if (obj.cmd === "tare") { state.dosed = 0.0; simTargetDose = 0.0; }
-    if (obj.cmd === "zero_press") { state.pressure = 0.00; }
-    if (obj.cmd === "pshik") { simTargetDose = +(state.dosed + obj.g).toFixed(1); }
-    if (obj.cmd === "CHARGE_MASS") { simTargetDose = obj.target_g; }
-    if (obj.cmd === "AUTO_START") { simTargetDose = obj.base_g; }
-    if (obj.cmd === "STOP") { simTargetDose = state.dosed; }
-    updateUI();
-    return;
+    if (obj.cmd === "zero_press") state.pressure = 0.00;
+    if (obj.cmd === "pshik") simTargetDose = +(state.dosed + obj.g).toFixed(1);
+    if (obj.cmd === "CHARGE_MASS" || obj.cmd === "AUTO_START") simTargetDose = obj.target_g || obj.base_g;
+    if (obj.cmd === "STOP") simTargetDose = state.dosed;
+    updateUI(); return;
   }
   if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
 }
@@ -379,45 +355,75 @@ function calcBoilR600a(bar) {
 
 function updateUI() {
   const tBoil = calcBoilR600a(state.pressure);
-  const superheat = +(state.tempPipe - tBoil).toFixed(1);
+  const sh = +(state.tempPipe - tBoil).toFixed(1);
   document.getElementById('valDosed').innerText = state.dosed.toFixed(1) + " г";
   document.getElementById('valWeight').innerText = `Баллон: ${state.weight.toFixed(1)} г`;
   document.getElementById('valPress').innerText = state.pressure.toFixed(2) + " бар";
   document.getElementById('valBoil').innerText = `T кип: ${tBoil} °C`;
   document.getElementById('valPipe').innerText = `${state.tempPipe > 0 ? '+' : ''}${state.tempPipe.toFixed(1)} °C`;
+  const shEl = document.getElementById('valSH'), hintEl = document.getElementById('shHint');
+  shEl.innerText = `${sh > 0 ? '+' : ''}${sh} °C`;
+  if (sh < 3.0) { shEl.style.color = "var(--red)"; hintEl.innerText = "ВНИМАНИЕ: Риск хвоста!"; }
+  else if (sh <= 6.5) { shEl.style.color = "var(--accent)"; hintEl.innerText = "Идеальный протяг"; }
+  else { shEl.style.color = "var(--blue)"; hintEl.innerText = "Идет протяг / недозаправка"; }
+}
 
-  const shEl = document.getElementById('valSH');
-  const hintEl = document.getElementById('shHint');
-  shEl.innerText = `${superheat > 0 ? '+' : ''}${superheat} °C`;
+function toggleAutoProcess() { auto.running ? stopAutoProcess("Остановлено") : startAutoProcess(); }
 
-  if (superheat < 3.0) {
-    shEl.style.color = "var(--red)";
-    hintEl.innerText = "ВНИМАНИЕ: Риск обмерзания хвоста!";
-  } else if (superheat <= 6.5) {
-    shEl.style.color = "var(--accent)";
-    hintEl.innerText = "Идеальный протяг испарителя";
-  } else {
-    shEl.style.color = "var(--blue)";
-    hintEl.innerText = "Идет протяг / недозаправка";
+function startAutoProcess() {
+  if (baseDose <= 0) return alert("Введите вес с шильдика!");
+  if (simMode && state.dosed >= baseDose) state.dosed = 0;
+  auto = { running: true, phase: "BASE_FILL", soakEndTime: 0, trimCount: 0, loopId: setInterval(runAutoStateMachine, 500) };
+  const btn = document.getElementById('btnStartStop');
+  btn.innerText = "ЭКСТРЕННЫЙ СТОП"; btn.classList.add('stop');
+  sendCmd({
+    cmd: "AUTO_START", base_g: baseDose, max_g: maxDose,
+    target_sh: parseFloat(document.getElementById('inTargetSH').value),
+    soak_min: parseInt(document.getElementById('inSoakMin').value)
+  });
+}
+
+function stopAutoProcess(reason) {
+  auto.running = false; auto.phase = "IDLE"; clearInterval(auto.loopId); sendCmd({ cmd: "STOP" });
+  const btn = document.getElementById('btnStartStop');
+  btn.innerText = "ЗАПУСТИТЬ АВТО-ЗАПРАВКУ"; btn.classList.remove('stop');
+  document.getElementById('phaseLabel').innerText = reason;
+  document.getElementById('timerLabel').innerText = `Итого залито: ${state.dosed.toFixed(1)} г R600a`;
+}
+
+function runAutoStateMachine() {
+  if (!auto.running) return;
+  const targetSH = parseFloat(document.getElementById('inTargetSH').value) || 5.0;
+  const soakMin = parseInt(document.getElementById('inSoakMin').value) || 10;
+  const scale = simMode ? 60 : 1;
+  const sh = +(state.tempPipe - calcBoilR600a(state.pressure)).toFixed(1);
+
+  if (state.dosed >= maxDose) return stopAutoProcess(`ЗАВЕРШЕНО: Потолок (${maxDose} г)`);
+  if (auto.phase !== "BASE_FILL" && sh < 2.5) return stopAutoProcess(`ЗАВЕРШЕНО: Полный протяг (ΔT = ${sh} °C)`);
+
+  if (auto.phase === "BASE_FILL") {
+    document.getElementById('phaseLabel').innerText = `Фаза 1: Залив базы (${state.dosed.toFixed(1)} / ${baseDose} г)`;
+    document.getElementById('timerLabel').innerText = "Клапан дозирует...";
+    if (state.dosed >= (baseDose - 0.2)) { auto.phase = "SOAKING"; auto.soakEndTime = Date.now() + (soakMin * 60000) / scale; }
+  } else if (auto.phase === "SOAKING") {
+    const left = auto.soakEndTime - Date.now();
+    if (left > 0) {
+      const sec = Math.ceil((left * scale) / 1000);
+      document.getElementById('phaseLabel').innerText = `Фаза 2: Протяг (ΔT: ${sh} °C)`;
+      document.getElementById('timerLabel').innerText = `До анализа: ${Math.floor(sec/60)} мин ${sec%60} сек`;
+    } else if (sh <= (targetSH + 1.0)) {
+      stopAutoProcess(`УСПЕШНО ЗАПРАВЛЕНО! (ΔT = ${sh} °C)`);
+    } else {
+      auto.trimCount++;
+      const stepG = Math.min(1.5, +(maxDose - state.dosed).toFixed(1));
+      sendCmd({ cmd: "pshik", g: stepG });
+      auto.soakEndTime = Date.now() + (360000) / scale;
+      document.getElementById('phaseLabel').innerText = `Фаза 3: Авто-пшик #${auto.trimCount} (+${stepG} г)`;
+    }
   }
 }
 
-async function requestWakeLock() {
-  try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
-}
-
-function toggleAutoProcess() {
-  if (auto.running) stopAutoProcess("Остановлено пользователем");
-  else startAutoProcess();
-}
-
-function startAutoProcess() {
-  if (baseDose <= 0) return alert("Введите массу с шильдика!");
-  requestWakeLock();
-  if (simMode && state.dosed >= baseDose) state.dosed = 0;
-
-  auto.running = true;
-  auto.phase = "BASE_FILL";
-  auto.trimCount = 0;
-
-  const btn = document.getElementById('btnStartStop');
+recalc(); connectWS(); updateUI();
+</script>
+</body>
+</html>
