@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-charge-v31';
+const CACHE_NAME = 'smart-charge-v32';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', function(e) {
