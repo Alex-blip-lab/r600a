@@ -196,7 +196,7 @@
 </div>
 <script>
 const GAS_PROFILES = {
-  "R600a": { base: 1.00, max: 1.03, isRetrofit: false, desc: "Штатный газ R600a (заправка 1:1 по весу)" },
+  "R600a": { base: 1.00, max: 1.00, isRetrofit: false, desc: "Штатный газ R600a (точная заправка 100% по шильдику)" },
   "R134a": { base: 0.37, max: 0.42, isRetrofit: true,  desc: "⚡ Пересчет R134a → R600a: старт 37%, макс 42%" },
   "R12":   { base: 0.35, max: 0.40, isRetrofit: true,  desc: "⚡ Пересчет R12 → R600a: старт 35%, макс 40%" },
   "R22":   { base: 0.38, max: 0.42, isRetrofit: true,  desc: "⚡ Пересчет R22 → R600a: старт 38%, макс 42%" }
@@ -310,7 +310,9 @@ function recalc() {
   document.getElementById('outMaxAuto').innerText  = maxDose.toFixed(1) + " г";
   document.getElementById('outBaseManual').innerText = baseDose.toFixed(1) + " г";
   document.getElementById('btnManualMass').innerText = baseDose.toFixed(1);
-  document.getElementById('outSubManual').innerText = `Потолок защиты при доводке: до ${maxDose.toFixed(1)} г`;
+  document.getElementById('outSubManual').innerText = prof.isRetrofit
+    ? `Потолок защиты при доводке: до ${maxDose.toFixed(1)} г`
+    : `Точная заводская норма: ${baseDose.toFixed(1)} г`;
 }
 
 function startManualBaseFill() {
@@ -385,20 +387,20 @@ function syncSimLabels() {
 function runSimPhysics() {
   if (!simMode) return;
   if (state.dosed < simTargetDose) {
-    const step = Math.min(1.2, +(simTargetDose - state.dosed).toFixed(1));
+    const step = Math.min(1.5, +(simTargetDose - state.dosed).toFixed(1));
     state.dosed = +(state.dosed + step).toFixed(1);
     state.weight = +(state.weight - step).toFixed(1);
-    state.pressure = Math.min(0.6, +(state.pressure + 0.015).toFixed(2));
+    state.pressure = Math.min(-0.18, +(state.pressure + 0.015).toFixed(2));
   } else if (state.dosed > 0) {
-    const targetP = -0.38 + (state.dosed / (maxDose || 42)) * 0.05;
-    state.pressure = +(state.pressure + (targetP - state.pressure) * 0.1).toFixed(2);
+    const targetP = -0.37 + (state.dosed / (maxDose || 42)) * 0.04;
+    state.pressure = +(state.pressure + (targetP - state.pressure) * 0.15).toFixed(2);
   }
-  if (state.dosed > 5) {
-    const idealDose = (baseDose + maxDose) / 2;
-    const fillRatio = state.dosed / (idealDose || 39.5);
+  if (state.dosed > 3) {
+    const idealDose = currentGas === "R600a" ? baseDose : (baseDose + maxDose) / 2;
+    const fillRatio = state.dosed / (idealDose || 40);
     const tBoil = calcBoilR600a(state.pressure);
     const eqTemp = tBoil + 5.0 + (1.0 - fillRatio) * 45.0;
-    state.tempPipe = +(state.tempPipe + (eqTemp - state.tempPipe) * 0.12).toFixed(1);
+    state.tempPipe = +(state.tempPipe + (eqTemp - state.tempPipe) * 0.15).toFixed(1);
   }
   document.getElementById('simPipeSlider').value = state.tempPipe;
   document.getElementById('simPressSlider').value = state.pressure;
@@ -479,8 +481,8 @@ function runAutoStateMachine() {
   const scale = simMode ? 60 : 1;
   const sh = +(state.tempPipe - calcBoilR600a(state.pressure)).toFixed(1);
 
-  if (state.dosed >= maxDose) return stopAutoProcess(`ЗАВЕРШЕНО: Потолок (${maxDose} г)`, 'WARN');
   if (auto.phase !== "BASE_FILL" && sh < 2.5) return stopAutoProcess(`ЗАВЕРШЕНО: Полный протяг (ΔT = ${sh} °C)`, 'OK');
+  if (state.dosed >= maxDose && auto.phase !== "BASE_FILL") return stopAutoProcess(`ЗАВЕРШЕНО: Достигнут предел (${maxDose} г)`, currentGas === "R600a" ? 'OK' : 'WARN');
 
   if (auto.phase === "BASE_FILL") {
     document.getElementById('phaseLabel').innerText = `Фаза 1: Залив базы (${state.dosed.toFixed(1)} / ${baseDose} г)`;
