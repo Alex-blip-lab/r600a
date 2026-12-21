@@ -90,6 +90,33 @@
 </div>
 
 <div class="card">
+  <div class="card-title">1. Фреон и вес по шильдику (заправка R600a)</div>
+  <div class="gas-grid">
+    <button class="gas-btn" onclick="selectFactoryGas('R600a', this)">R600a<small>Штатно 100%</small></button>
+    <button class="gas-btn active" onclick="selectFactoryGas('R134a', this)">R134a<small>Переход 42.5%</small></button>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label id="massLabel">Вес R134a по шильдику (г)</label>
+      <input type="number" id="inMass" value="100" oninput="recalc()">
+    </div>
+    <div class="field auto-only">
+      <label>Целевой ΔT (°C)</label>
+      <input type="number" id="inTargetSH" value="5.0" step="0.5">
+    </div>
+    <div class="field auto-only">
+      <label>Пауза протяга (мин)</label>
+      <input type="number" id="inSoakMin" value="10">
+    </div>
+  </div>
+
+  <div id="retrofitNotice" style="font-size:12px; color:var(--orange); margin-bottom:4px; text-align:center;">
+    ⚡ Пересчет R134a → R600a: старт 42.5%, макс 45.5%
+  </div>
+</div>
+
+<div class="card">
   <div class="card-title">Телеметрия низкого контура и весов</div>
   <div class="grid-2">
     <div class="metric">
@@ -127,33 +154,6 @@
 </div>
 
 <div class="card">
-  <div class="card-title">1. Фреон и вес по шильдику (заправка R600a)</div>
-  <div class="gas-grid">
-    <button class="gas-btn" onclick="selectFactoryGas('R600a', this)">R600a<small>Штатно 100%</small></button>
-    <button class="gas-btn active" onclick="selectFactoryGas('R134a', this)">R134a<small>Переход 57%</small></button>
-  </div>
-
-  <div class="row">
-    <div class="field">
-      <label id="massLabel">Вес R134a по шильдику (г)</label>
-      <input type="number" id="inMass" value="100" oninput="recalc()">
-    </div>
-    <div class="field auto-only">
-      <label>Целевой ΔT (°C)</label>
-      <input type="number" id="inTargetSH" value="5.0" step="0.5">
-    </div>
-    <div class="field auto-only">
-      <label>Пауза протяга (мин)</label>
-      <input type="number" id="inSoakMin" value="10">
-    </div>
-  </div>
-
-  <div id="retrofitNotice" style="font-size:12px; color:var(--orange); margin-bottom:4px; text-align:center;">
-    ⚡ Пересчет R134a → R600a: старт 57%, макс 60%
-  </div>
-</div>
-
-<div class="card">
   <div class="card-title">2. Режим заправки</div>
   
   <div class="mode-switch">
@@ -163,8 +163,8 @@
 
   <div id="autoBlock">
     <div class="calc-box">
-      <div>Стартовая база R600a: <span id="outBaseAuto" style="color:var(--accent)">57.0 г</span></div>
-      <div>Потолок защиты (макс): <span id="outMaxAuto" style="color:var(--orange)">60.0 г</span></div>
+      <div>Стартовая база R600a: <span id="outBaseAuto" style="color:var(--accent)">42.5 г</span></div>
+      <div>Потолок защиты (макс): <span id="outMaxAuto" style="color:var(--orange)">45.5 г</span></div>
     </div>
     <button id="btnStartStop" class="btn-main" onclick="toggleAutoProcess()">ЗАПУСТИТЬ АВТО-ЗАПРАВКУ</button>
   </div>
@@ -172,10 +172,10 @@
   <div id="manualBlock" class="hidden">
     <div class="manual-rec-box">
       <div class="manual-rec-title">Рекомендуемая стартовая доза R600a</div>
-      <div class="manual-rec-val" id="outBaseManual">57.0 г</div>
-      <div class="manual-rec-sub" id="outSubManual">Потолок защиты при доводке: до 60.0 г</div>
+      <div class="manual-rec-val" id="outBaseManual">42.5 г</div>
+      <div class="manual-rec-sub" id="outSubManual">Потолок защиты при доводке: до 45.5 г</div>
     </div>
-    <button class="btn-main blue" onclick="startManualBaseFill()">ЗАЛИТЬ СТАРТОВУЮ ДОЗУ (<span id="btnManualMass">57.0</span> г)</button>
+    <button class="btn-main blue" onclick="startManualBaseFill()">ЗАЛИТЬ СТАРТОВУЮ ДОЗУ (<span id="btnManualMass">42.5</span> г)</button>
     <div class="row" style="margin-top:8px;">
       <button class="btn-sec pshik" onclick="manualPshik(0.5)">Пшик +0.5 г</button>
       <button class="btn-sec pshik" onclick="manualPshik(1.5)">Пшик +1.5 г</button>
@@ -195,11 +195,11 @@
 </div>
 <script>
 const GAS_PROFILES = {
-  "R600a": { base: 1.00, max: 1.00, isRetrofit: false, desc: "Штатный газ R600a (точная заправка 100% по шильдику)" },
-  "R134a": { base: 0.57, max: 0.60, isRetrofit: true,  desc: "⚡ Пересчет R134a → R600a: старт 57%, макс 60%" }
+  "R600a": { base: 1.00,  max: 1.00,  isRetrofit: false, desc: "Штатный газ R600a (точная заправка 100% по шильдику)" },
+  "R134a": { base: 0.425, max: 0.455, isRetrofit: true,  desc: "⚡ Пересчет R134a → R600a: старт 42.5%, макс 45.5%" }
 };
 
-let currentGas = "R134a", workMode = "AUTO", baseDose = 57.0, maxDose = 60.0;
+let currentGas = "R134a", workMode = "AUTO", baseDose = 42.5, maxDose = 45.5;
 let state = { weight: 450.0, dosed: 0.0, pressure: 0.00, tempPipe: 22.0 };
 let auto = { running: false, phase: "IDLE", soakEndTime: 0, trimCount: 0, loopId: null };
 let manualTarget = 0, soundEnabled = true, audioCtx = null;
@@ -387,17 +387,19 @@ function runSimPhysics() {
     const step = Math.min(1.5, +(simTargetDose - state.dosed).toFixed(1));
     state.dosed = +(state.dosed + step).toFixed(1);
     state.weight = +(state.weight - step).toFixed(1);
-    state.pressure = Math.min(-0.22, +(state.pressure + 0.012).toFixed(2));
+    state.pressure = Math.min(0.10, +(state.pressure + 0.015).toFixed(2));
   } else if (state.dosed > 0) {
-    const targetP = -0.45 + (state.dosed / (maxDose || 100)) * 0.02;
-    state.pressure = +(state.pressure + (targetP - state.pressure) * 0.15).toFixed(2);
+    const idealDose = currentGas === "R600a" ? baseDose : (baseDose + maxDose) / 2;
+    const fillRatio = state.dosed / (idealDose || 44.0);
+    const targetP = -0.55 + fillRatio * 0.12 + Math.max(0, fillRatio - 1.0) * 0.85;
+    state.pressure = +(state.pressure + (targetP - state.pressure) * 0.12).toFixed(2);
   }
   if (state.dosed > 3) {
     const idealDose = currentGas === "R600a" ? baseDose : (baseDose + maxDose) / 2;
-    const fillRatio = state.dosed / (idealDose || 58.5);
+    const fillRatio = state.dosed / (idealDose || 44.0);
     const tBoil = calcBoilR600a(state.pressure);
-    const eqTemp = tBoil + 5.0 + (1.0 - fillRatio) * 45.0;
-    state.tempPipe = +(state.tempPipe + (eqTemp - state.tempPipe) * 0.15).toFixed(1);
+    const eqTemp = tBoil + 5.0 + (1.0 - fillRatio) * 40.0;
+    state.tempPipe = +(state.tempPipe + (eqTemp - state.tempPipe) * 0.12).toFixed(1);
   }
   document.getElementById('simPipeSlider').value = state.tempPipe;
   document.getElementById('simPressSlider').value = state.pressure;
