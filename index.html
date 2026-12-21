@@ -83,7 +83,7 @@
 </div>
 <div class="top-grid">
   <div class="card">
-    <div class="ct"><span>КОНТУР</span><span id="regLbl">АТМОСФЕРА</span></div>
+   <div class="ct"><span>НИЗКИЙ КОНТУР</span></div>
     <div class="grid">
       <div class="box">
         <div class="lbl">Давление (отн.)</div>
@@ -184,13 +184,13 @@ function getTemp(bar, g) {
   return itemAt(tArr, 0).toFixed(1);
 }
 function updatePressBox(strVal, p) {
-  var pEl = document.getElementById("vPress"), rEl = document.getElementById("regLbl");
+  var pEl = document.getElementById("vPress");
   pEl.textContent = strVal;
   document.getElementById("vTemp").textContent = getTemp(p, curGas);
-  if (p <= -0.90) { pEl.className = "val p-vac"; rEl.textContent = "ВАКУУМ (АВТОПШИК)"; }
-  else if (p < -0.12) { pEl.className = "val p-wrk"; rEl.textContent = "ВАКУУМ / ВСАС"; }
-  else if (Math.abs(p) <= 0.12) { pEl.className = "val p-col"; rEl.textContent = "АТМОСФЕРА"; }
-  else { pEl.className = "val t-col"; rEl.textContent = "ИЗБЫТОЧНОЕ ДАВЛ."; }
+  if (p <= -0.90) { pEl.className = "val p-vac"; }
+  else if (p < -0.12) { pEl.className = "val p-wrk"; }
+  else if (Math.abs(p) <= 0.12) { pEl.className = "val p-col"; }
+  else { pEl.className = "val t-col"; }
 }
 function refreshView(changeDose) {
   curGas = document.getElementById("gasSel").value;
