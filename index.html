@@ -20,17 +20,17 @@
     .ct { font-size: 11px; color: #8b949e; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 4px; text-transform: uppercase; }
     .top-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; align-items: stretch; }
     .top-grid .card { margin-bottom: 0; display: flex; flex-direction: column; }
-    .grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    .box { background: #262b33; padding: 12px; border-radius: 10px; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 10px; flex: 1; }
+    .box { background: #262b33; padding: 12px; border-radius: 10px; display: flex; flex-direction: column; justify-content: center; }
     .lbl { font-size: 11px; color: #8b949e; margin-bottom: 4px; }
     .val { font-size: 30px; font-weight: 800; }
     .p-col { color: #00a8ff; }
     .p-vac { color: #38bdf8; }
     .p-wrk { color: #00d26a; }
     .t-col { color: #ff6b00; }
+    .s-col { color: #e2e8f0; }
     .unit { font-size: 13px; color: #8b949e; margin-left: 3px; }
-    .rem-box { background: #262b33; padding: 12px; border-radius: 10px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; }
-    .pbg { width: 100%; height: 8px; background: #1c2026; border-radius: 4px; overflow: hidden; margin-top: 10px; }
+    .pbg { width: 100%; height: 6px; background: #1c2026; border-radius: 4px; overflow: hidden; margin-top: 6px; }
     .pfill { height: 100%; width: 0%; background: #00d26a; transition: width 0.15s ease; }
     .dwrap { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
     .dinp { flex: 1; background: #262b33; border: 1px solid #2d333b; color: #fff; font-size: 26px; font-weight: 800; height: 52px; border-radius: 10px; text-align: center; width: 100%; -moz-appearance: textfield; }
@@ -48,6 +48,12 @@
     .stat { text-align: center; font-size: 12px; font-weight: 700; color: #8b949e; padding: 9px; background: #262b33; border-radius: 8px; margin-top: 10px; }
     .stat.ok { color: #00d26a; }
     .stat.warn { color: #ff6b00; }
+    .p-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+    .p-act { display: flex; gap: 8px; align-items: center; }
+    .bstep { background: #00a8ff; color: #fff; border: none; padding: 12px; border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer; flex: 1; }
+    .bstep:disabled { background: #22303c; color: #526a7a; cursor: not-allowed; }
+    .tmr { background: #262b33; border: 1px solid #2d333b; color: #ff6b00; padding: 11px 12px; border-radius: 10px; font-size: 13px; font-weight: 800; min-width: 84px; text-align: center; cursor: pointer; }
+    .tmr.done { color: #00d26a; border-color: #00d26a; }
     summary { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #8b949e; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
     summary::-webkit-details-marker { display: none; }
     .cal-row { display: flex; gap: 8px; margin-top: 10px; }
@@ -57,7 +63,6 @@
   </style>
 </head>
 <body>
-
 <div id="mBox" class="modal">
   <div class="mcard">
     <h3 style="margin-bottom:8px;">Подключение к станции</h3>
@@ -81,9 +86,10 @@
     <button id="bConn" class="btn" onclick="toggleBLE()">Подключить</button>
   </div>
 </div>
+
 <div class="top-grid">
   <div class="card">
-   <div class="ct"><span>НИЗКИЙ КОНТУР</span></div>
+    <div class="ct"><span>НИЗКИЙ КОНТУР</span></div>
     <div class="grid">
       <div class="box">
         <div class="lbl">Давление (отн.)</div>
@@ -96,14 +102,17 @@
     </div>
   </div>
   <div class="card">
-    <div class="ct"><span>БАЛЛОН</span><span>АВТОВЕС</span></div>
-    <div class="rem-box">
-      <div>
-        <div style="font-size:12px; font-weight:700;">Остаток в баллоне</div>
-        <div style="font-size:10px; color:#8b949e; margin-top:2px;">Контроль веса</div>
+    <div class="ct"><span>БАЛЛОН / ДАТЧИК</span></div>
+    <div class="grid">
+      <div class="box">
+        <div class="lbl">Остаток в баллоне</div>
+        <div><span id="vRem" class="val s-col">0.0</span><span class="unit">г</span></div>
+        <div class="pbg"><div id="pBar" class="pfill"></div></div>
       </div>
-      <div style="margin:auto 0;"><span id="vRem" style="font-size:34px; font-weight:800;">0.0</span><span class="unit">г</span></div>
-      <div class="pbg"><div id="pBar" class="pfill"></div></div>
+      <div class="box">
+        <div class="lbl">Выносной датчик</div>
+        <div><span id="vExtT" class="val p-wrk">--.-</span><span class="unit">°C</span></div>
+      </div>
     </div>
   </div>
 </div>
@@ -120,6 +129,20 @@
     <button class="bstop" onclick="sendCmd('STOP')">■ СТОП</button>
   </div>
   <div id="stat" class="stat">Ожидание подключения...</div>
+</div>
+
+<div class="card">
+  <div class="ct"><span>ДОЗАПРАВКА ПОРЦИЯМИ</span><span id="totAdd">ДОБАВЛЕНО: 0.0 Г</span></div>
+  <div class="p-row">
+    <button type="button" class="bsec" id="ps1" onclick="setStep(1)">+1 г</button>
+    <button type="button" class="bsec on" id="ps2" onclick="setStep(2)">+2 г</button>
+    <button type="button" class="bsec" id="ps3" onclick="setStep(3)">+3 г</button>
+    <button type="button" class="bsec" id="ps5" onclick="setStep(5)">+5 г</button>
+  </div>
+  <div class="p-act">
+    <button type="button" id="bStep" class="bstep" disabled onclick="doStep()">＋ ДОБАВИТЬ 2.0 Г</button>
+    <div id="tmrBox" class="tmr" onclick="resetTmr()" title="Нажмите для сброса">05:00</div>
+  </div>
 </div>
 
 <div class="card">
@@ -161,12 +184,51 @@ var TEMP_MAP = {
   R404A: "-56.0,-46.5,-39.3,-33.4,-28.4,-24.0,-20.1,-15.8,-11.9,-5.1,0.7,8.1,14.5,21.9,31.2,39.1,48.1"
 };
 var curGas = "R600a", curP = 0.0, dev = null, rxChar = null, isConn = false, buf = "";
+var stepVal = 2, addedSum = 0, tmrSec = 300, tmrId = null;
 
 function itemAt(arr, idx) { return arr.slice(idx, idx + 1).pop(); }
 function chgDose(d) {
   var inp = document.getElementById("tDose");
   var v = (parseFloat(inp.value) || 0) + d;
   if (v >= 1) inp.value = v;
+}
+function setStep(v) {
+  stepVal = v;
+  var ids = "1,2,3,5".split(",").map(Number);
+  for (var i = 0; i < ids.length; i++) {
+    var k = itemAt(ids, i);
+    document.getElementById("ps" + k).className = (k === v) ? "bsec on" : "bsec";
+  }
+  document.getElementById("bStep").textContent = "＋ ДОБАВИТЬ " + v.toFixed(1) + " Г";
+}
+function fmtTmr(s) {
+  var m = Math.floor(s / 60), sc = s % 60;
+  return (m < 10 ? "0" : "") + m + ":" + (sc < 10 ? "0" : "") + sc;
+}
+function startTmr() {
+  if (tmrId) clearInterval(tmrId);
+  tmrSec = 300;
+  var el = document.getElementById("tmrBox");
+  el.className = "tmr"; el.textContent = fmtTmr(tmrSec);
+  tmrId = setInterval(function() {
+    tmrSec--;
+    if (tmrSec <= 0) {
+      clearInterval(tmrId); tmrId = null;
+      el.textContent = "ГОТОВО"; el.className = "tmr done";
+      if (navigator.vibrate) navigator.vibrate(300);
+    } else { el.textContent = fmtTmr(tmrSec); }
+  }, 1000);
+}
+function resetTmr() {
+  if (tmrId) { clearInterval(tmrId); tmrId = null; }
+  var el = document.getElementById("tmrBox");
+  el.className = "tmr"; el.textContent = "05:00";
+}
+function doStep() {
+  sendCmd("START:" + stepVal.toFixed(1));
+  addedSum += stepVal;
+  document.getElementById("totAdd").textContent = "ДОБАВЛЕНО: " + addedSum.toFixed(1) + " Г";
+  startTmr();
 }
 function getTemp(bar, g) {
   if (bar < -0.88) return "--.-";
@@ -187,10 +249,10 @@ function updatePressBox(strVal, p) {
   var pEl = document.getElementById("vPress");
   pEl.textContent = strVal;
   document.getElementById("vTemp").textContent = getTemp(p, curGas);
-  if (p <= -0.90) { pEl.className = "val p-vac"; }
-  else if (p < -0.12) { pEl.className = "val p-wrk"; }
-  else if (Math.abs(p) <= 0.12) { pEl.className = "val p-col"; }
-  else { pEl.className = "val t-col"; }
+  if (p <= -0.90) pEl.className = "val p-vac";
+  else if (p < -0.12) pEl.className = "val p-wrk";
+  else if (Math.abs(p) <= 0.12) pEl.className = "val p-col";
+  else pEl.className = "val t-col";
 }
 function refreshView(changeDose) {
   curGas = document.getElementById("gasSel").value;
@@ -209,7 +271,8 @@ function onBleData(e) {
 }
 function onBleDisconnect() {
   isConn = false; document.getElementById("bConn").textContent = "Подключить";
-  document.getElementById("bConn").className = "btn"; document.getElementById("bStart").disabled = true;
+  document.getElementById("bConn").className = "btn";
+  document.getElementById("bStart").disabled = true; document.getElementById("bStep").disabled = true;
   document.getElementById("batBox").style.display = "none";
   document.getElementById("stat").className = "stat"; document.getElementById("stat").textContent = "Отключено";
 }
@@ -224,7 +287,8 @@ async function toggleBLE() {
     rxChar = await svc.getCharacteristic(UUID_R); var txChar = await svc.getCharacteristic(UUID_T);
     await txChar.startNotifications(); txChar.addEventListener("characteristicvaluechanged", onBleData);
     isConn = true; document.getElementById("bConn").textContent = "Подключено";
-    document.getElementById("bConn").className = "btn ok"; document.getElementById("bStart").disabled = false;
+    document.getElementById("bConn").className = "btn ok";
+    document.getElementById("bStart").disabled = false; document.getElementById("bStep").disabled = false;
     document.getElementById("batBox").style.display = "block";
     document.getElementById("stat").className = "stat ok"; document.getElementById("stat").textContent = "Станция подключена";
   } catch (err) { document.getElementById("stat").textContent = "Отменено или BT выключен"; }
@@ -244,6 +308,7 @@ function parseLine(s) {
       var k = itemAt(kv, 0), v = itemAt(kv, 1);
       if (k === "R") document.getElementById("vRem").textContent = v;
       if (k === "PR") document.getElementById("pBar").style.width = v + "%";
+      if (k === "T") document.getElementById("vExtT").textContent = v;
       if (k === "AP") {
         var apBtn = document.getElementById("bAutoP"), isOn = (v === "1");
         apBtn.textContent = isOn ? "АВТОПШИК (-0.90 BAR / 2 СЕК): ВКЛ" : "АВТОПШИК (-0.90 BAR / 2 СЕК): ВЫКЛ";
