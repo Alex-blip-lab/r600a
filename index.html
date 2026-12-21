@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Станция R600a • Авто и Ручной режим</title>
+<title>Станция R600a • Низкий контур + Автомат</title>
 <style>
   :root {
     --bg: #12151a; --card: #1c2128; --input: #262c36;
@@ -26,10 +26,12 @@
   .sim-row input[type=range] { width: 100%; accent-color: var(--purple); margin-top: 4px; }
   .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid #2d333b; }
   .card-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .metric { background: var(--input); padding: 10px; border-radius: 10px; text-align: center; }
-  .metric-val { font-size: 21px; font-weight: 800; margin: 2px 0; }
-  .metric-lbl { font-size: 11px; color: var(--muted); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .metric { background: var(--input); padding: 10px 8px; border-radius: 10px; text-align: center; }
+  .metric.wide { grid-column: span 2; display: flex; justify-content: space-around; align-items: center; background: #18202c; border: 1px solid #2b3a4f; }
+  .metric-val { font-size: 20px; font-weight: 800; margin: 2px 0; }
+  .metric-lbl { font-size: 10px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.3px; }
+  .metric-sub { font-size: 11px; color: var(--muted); }
   .gas-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
   .gas-btn { padding: 10px 4px; border-radius: 10px; border: 2px solid #30363d; background: var(--input); color: var(--text); font-weight: 700; font-size: 14px; cursor: pointer; text-align: center; }
   .gas-btn small { display: block; font-size: 10px; font-weight: 400; color: var(--muted); margin-top: 2px; }
@@ -79,33 +81,49 @@
     <input type="range" id="simPipeSlider" min="-25" max="25" step="0.5" value="22" oninput="manualSimAdjust()">
   </div>
   <div class="sim-row" style="margin-bottom:0;">
-    <div>Ручная корректировка давления: <b id="simPressVal">-0.35 бар</b></div>
+    <div>Ручная корректировка давления LP: <b id="simPressVal">-0.35 бар</b></div>
     <input type="range" id="simPressSlider" min="-0.70" max="1.50" step="0.02" value="-0.35" oninput="manualSimAdjust()">
   </div>
 </div>
 
 <div class="card">
-  <div class="card-title">Показания датчиков</div>
+  <div class="card-title">Телеметрия контура и весов</div>
   <div class="grid-2">
+    <!-- Низкий контур: Фактическое давление и температура кипения -->
     <div class="metric">
-      <div class="metric-lbl">ЗАЛИТО R600a</div>
-      <div class="metric-val" id="valDosed" style="color:var(--accent)">0.0 г</div>
-      <div class="metric-lbl" id="valWeight">Баллон: 450.0 г</div>
+      <div class="metric-lbl">Давление LP (всас)</div>
+      <div class="metric-val" id="valPress" style="color:var(--blue)">0.00 бар</div>
+      <div class="metric-sub" id="valPressAbs">Абс: 1.01 бар</div>
     </div>
     <div class="metric">
-      <div class="metric-lbl">ДАВЛЕНИЕ / КИПЕНИЕ</div>
-      <div class="metric-val" id="valPress">0.00 бар</div>
-      <div class="metric-lbl" id="valBoil">T кип: -11.7 °C</div>
+      <div class="metric-lbl">T кипения R600a</div>
+      <div class="metric-val" id="valBoil" style="color:#4dd0e1">-11.7 °C</div>
+      <div class="metric-sub">По кривой насыщения</div>
     </div>
+
+    <!-- Температура обратки и перегрев (протяг) -->
     <div class="metric">
-      <div class="metric-lbl">ТРУБКА ОБРАТКИ</div>
+      <div class="metric-lbl">Трубка обратки</div>
       <div class="metric-val" id="valPipe">+22.0 °C</div>
-      <div class="metric-lbl">Датчик всасывания</div>
+      <div class="metric-sub">Датчик на всасе</div>
     </div>
     <div class="metric">
-      <div class="metric-lbl">ПЕРЕГРЕВ (ПРОТЯГ ΔT)</div>
+      <div class="metric-lbl">Перегрев (протяг ΔT)</div>
       <div class="metric-val" id="valSH" style="color:var(--blue)">+33.7 °C</div>
-      <div class="metric-lbl" id="shHint">Норма: 4.0 – 6.0 °C</div>
+      <div class="metric-sub" id="shHint">Норма: 4.0 – 6.0 °C</div>
+    </div>
+
+    <!-- Широкая плашка весов -->
+    <div class="metric wide">
+      <div>
+        <div class="metric-lbl">Залито R600a</div>
+        <div class="metric-val" id="valDosed" style="color:var(--accent)">0.0 г</div>
+      </div>
+      <div style="border-left:1px solid #2d3748; height:32px;"></div>
+      <div>
+        <div class="metric-lbl">Остаток в баллоне</div>
+        <div class="metric-val" id="valWeight" style="font-size:18px; color:var(--text)">450.0 г</div>
+      </div>
     </div>
   </div>
 </div>
@@ -354,13 +372,17 @@ function calcBoilR600a(bar) {
 }
 
 function updateUI() {
+  const pAbs = +(state.pressure + 1.013).toFixed(2);
   const tBoil = calcBoilR600a(state.pressure);
   const sh = +(state.tempPipe - tBoil).toFixed(1);
-  document.getElementById('valDosed').innerText = state.dosed.toFixed(1) + " г";
-  document.getElementById('valWeight').innerText = `Баллон: ${state.weight.toFixed(1)} г`;
-  document.getElementById('valPress').innerText = state.pressure.toFixed(2) + " бар";
-  document.getElementById('valBoil').innerText = `T кип: ${tBoil} °C`;
+
+  document.getElementById('valPress').innerText = `${state.pressure > 0 ? '+' : ''}${state.pressure.toFixed(2)} бар`;
+  document.getElementById('valPressAbs').innerText = `Абс: ${pAbs.toFixed(2)} бар`;
+  document.getElementById('valBoil').innerText = `${tBoil > 0 ? '+' : ''}${tBoil.toFixed(1)} °C`;
   document.getElementById('valPipe').innerText = `${state.tempPipe > 0 ? '+' : ''}${state.tempPipe.toFixed(1)} °C`;
+  document.getElementById('valDosed').innerText = state.dosed.toFixed(1) + " г";
+  document.getElementById('valWeight').innerText = state.weight.toFixed(1) + " г";
+
   const shEl = document.getElementById('valSH'), hintEl = document.getElementById('shHint');
   shEl.innerText = `${sh > 0 ? '+' : ''}${sh} °C`;
   if (sh < 3.0) { shEl.style.color = "var(--red)"; hintEl.innerText = "ВНИМАНИЕ: Риск хвоста!"; }
