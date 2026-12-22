@@ -97,20 +97,21 @@
 
   /* Кнопки и поля */
   .row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+  .manual-actions { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; }
   .field { flex: 1; }
   .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
   .field input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: var(--text); font-size: 15px; font-weight: 500; text-align: center; }
   .calc-box { background: var(--input); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.6; border-left: 3px solid var(--blue); }
   .calc-box span { float: right; font-weight: 500; }
-  .btn-main { width: 100%; padding: 15px; border-radius: 12px; border: none; background: var(--accent); color: #ffffff; font-size: 14px; font-weight: 500; cursor: pointer; text-transform: uppercase; letter-spacing: 0.4px; }
+  .btn-main { width: 100%; padding: 14px 10px; border-radius: 12px; border: none; background: var(--accent); color: #ffffff; font-size: 14px; font-weight: 500; cursor: pointer; text-transform: uppercase; letter-spacing: 0.4px; }
   .btn-main.blue { background: var(--blue); color: #ffffff; margin-top: 8px; }
   .btn-main.stop { background: var(--red); color: #ffffff; }
-  .btn-stop-wide { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #fecaca; background: #fef2f2; color: var(--red); font-size: 13px; font-weight: 500; cursor: pointer; margin-top: 8px; text-transform: uppercase; }
+  .btn-stop-inline { width: 100%; padding: 14px 10px; border-radius: 12px; border: 1px solid #fecaca; background: #fef2f2; color: var(--red); font-size: 14px; font-weight: 500; cursor: pointer; text-transform: uppercase; letter-spacing: 0.4px; }
   .btn-sec { padding: 11px 6px; border-radius: 10px; border: 1px solid var(--border); background: #ffffff; color: var(--text); font-size: 12px; cursor: pointer; flex: 1; }
   .btn-sec.pshik { border-color: #fde68a; background: #fffbeb; color: var(--orange); font-weight: 500; }
   .status-panel { margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--input); border: 1px solid var(--border); text-align: center; }
-  .phase-text { font-size: 14px; font-weight: 500; color: var(--blue); }
-  .timer-text { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .phase-text { font-size: 13px; font-weight: 500; color: var(--blue); }
+  .timer-text { font-size: 12px; color: var(--muted); margin-top: 3px; }
   .srv-note { font-size: 11px; color: var(--muted); line-height: 1.45; margin-bottom: 8px; }
   .hidden { display: none !important; }
 </style>
@@ -129,7 +130,7 @@
 <!-- ОСНОВНОЙ РАБОЧИЙ ЭКРАН -->
 <div id="mainView">
 
-  <!-- 1. РЕЖИМ ЗАПРАВКИ И ПАРАМЕТРЫ (ФРЕОН + ВЕС СРАЗУ ПОД ПЕРЕКЛЮЧАТЕЛЕМ) -->
+  <!-- 1. РЕЖИМ ЗАПРАВКИ И ПАРАМЕТРЫ -->
   <div class="card" style="border-color:#bbf7d0;">
     <div class="card-title">1. Заправка</div>
     <div class="mode-switch">
@@ -165,10 +166,10 @@
       </div>
     </div>
 
-    <!-- Управление ручного режима (без кнопок пшиков) -->
-    <div id="manualBlock">
-      <button class="btn-main" onclick="startManualBaseFill()">ЗАЛИТЬ ЗАДАННЫЙ ВЕС (<span id="btnManualMass">45.0</span> г)</button>
-      <button class="btn-stop-wide" onclick="manualStop()">СТОП КЛАПАН</button>
+    <!-- Управление ручного режима: ЗАЛИТЬ и СТОП в одну строку -->
+    <div id="manualBlock" class="manual-actions">
+      <button class="btn-main" onclick="startManualBaseFill()">ЗАЛИТЬ (<span id="btnManualMass">45.0</span> г)</button>
+      <button class="btn-stop-inline" onclick="manualStop()">СТОП</button>
     </div>
 
     <!-- Управление автомата -->
@@ -190,9 +191,9 @@
       <button id="btnStartStop" class="btn-main blue" onclick="toggleAutoProcess()">ЗАПУСТИТЬ АВТО-ЗАПРАВКУ</button>
     </div>
 
-    <div class="status-panel">
-      <div class="phase-text" id="phaseLabel">Ручной режим активен</div>
-      <div class="timer-text" id="timerLabel">Выберите газ, вес и запустите заправку</div>
+    <div id="statusPanel" class="status-panel hidden">
+      <div class="phase-text" id="phaseLabel"></div>
+      <div class="timer-text" id="timerLabel"></div>
     </div>
   </div>
 
@@ -456,6 +457,17 @@ function sendCmd(obj) {
   }
 }
 
+function showStatus(phase, timer) {
+  const panel = document.getElementById('statusPanel');
+  if (!phase && !timer) {
+    panel.classList.add('hidden');
+    return;
+  }
+  panel.classList.remove('hidden');
+  document.getElementById('phaseLabel').innerText = phase || "";
+  document.getElementById('timerLabel').innerText = timer || "";
+}
+
 function setWorkMode(mode) {
   if (auto.running) return alert("Сначала остановите текущий процесс!");
   workMode = mode;
@@ -463,10 +475,7 @@ function setWorkMode(mode) {
   document.getElementById('btnModeAuto').classList.toggle('active', mode === 'AUTO');
   document.getElementById('manualBlock').classList.toggle('hidden', mode !== 'MANUAL');
   document.getElementById('autoBlock').classList.toggle('hidden', mode !== 'AUTO');
-  document.getElementById('phaseLabel').innerText = mode === 'MANUAL' ? "Ручной режим активен" : "Автомат готов к запуску";
-  document.getElementById('timerLabel').innerText = mode === 'MANUAL'
-    ? "Выберите газ, вес и запустите заправку"
-    : "Автомат зальет 93% и доведет до 100% по протягу";
+  showStatus("", "");
 }
 
 function updateUI() {
@@ -524,24 +533,21 @@ function startManualBaseFill() {
   unlockAudio();
   manualTarget = maxDose;
   sendCmd({ cmd: "CHARGE_MASS", gas: selectedGas, target_g: maxDose });
-  document.getElementById('phaseLabel').innerText = `Ручной залив ${selectedGas}: ${maxDose.toFixed(1)} г`;
-  document.getElementById('timerLabel').innerText = "Идет подача фреона...";
+  showStatus(`Залив ${selectedGas}: ${maxDose.toFixed(1)} г`, "Идет подача фреона...");
 }
 
 function checkManualFinish() {
   if (manualTarget > 0 && state.dosed >= (manualTarget - 0.1)) {
     manualTarget = 0;
     notifySound('OK');
-    document.getElementById('phaseLabel').innerText = `Доза ${selectedGas} (${state.dosed.toFixed(1)} г) залита!`;
-    document.getElementById('timerLabel').innerText = "Проверьте протяг и перегрев ΔT";
+    showStatus(`Доза ${selectedGas} (${state.dosed.toFixed(1)} г) залита!`, "Проверьте протяг и перегрев ΔT");
   }
 }
 
 function manualStop() {
   manualTarget = 0;
   sendCmd({ cmd: "STOP" });
-  document.getElementById('phaseLabel').innerText = "Клапан закрыт";
-  document.getElementById('timerLabel').innerText = `Текущая доза: ${state.dosed.toFixed(1)} г`;
+  showStatus("Клапан закрыт", `Текущая доза: ${state.dosed.toFixed(1)} г`);
 }
 
 function toggleAutoProcess() { auto.running ? stopAutoProcess("Остановлено пользователем", false) : startAutoProcess(); }
@@ -567,8 +573,7 @@ function stopAutoProcess(reason, soundType) {
   auto.running = false; auto.phase = "IDLE"; clearInterval(auto.loopId); sendCmd({ cmd: "STOP" });
   const btn = document.getElementById('btnStartStop');
   btn.innerText = "ЗАПУСТИТЬ АВТО-ЗАПРАВКУ"; btn.classList.remove('stop');
-  document.getElementById('phaseLabel').innerText = reason;
-  document.getElementById('timerLabel').innerText = `Итого залито: ${state.dosed.toFixed(1)} г ${selectedGas}`;
+  showStatus(reason, `Итого залито: ${state.dosed.toFixed(1)} г ${selectedGas}`);
   if (soundType) notifySound(soundType);
 }
 
@@ -579,8 +584,7 @@ function runAutoStateMachine() {
   const hasTemp = isTempConnected();
 
   if (!hasTemp) {
-    document.getElementById('phaseLabel').innerText = `Заправка по весам (${state.dosed.toFixed(1)} / ${maxDose} г)`;
-    document.getElementById('timerLabel').innerText = "Контроль по весам (датчик T отключен)";
+    showStatus(`Заправка по весам (${state.dosed.toFixed(1)} / ${maxDose} г)`, "Контроль по весам (датчик T отключен)");
     if (state.dosed >= (maxDose - 0.1)) {
       stopAutoProcess(`ЗАВЕРШЕНО: Залита точная доза (${maxDose} г)`, 'OK');
     }
@@ -597,15 +601,13 @@ function runAutoStateMachine() {
   }
 
   if (auto.phase === "BASE_FILL") {
-    document.getElementById('phaseLabel').innerText = `Фаза 1: Залив базы (${state.dosed.toFixed(1)} / ${baseDose} г)`;
-    document.getElementById('timerLabel').innerText = "Клапан дозирует...";
+    showStatus(`Фаза 1: Залив базы (${state.dosed.toFixed(1)} / ${baseDose} г)`, "Клапан дозирует...");
     if (state.dosed >= (baseDose - 0.1)) { auto.phase = "SOAKING"; auto.soakEndTime = Date.now() + soakMin * 60000; }
   } else if (auto.phase === "SOAKING") {
     const left = auto.soakEndTime - Date.now();
     if (left > 0) {
       const sec = Math.ceil(left / 1000);
-      document.getElementById('phaseLabel').innerText = `Фаза 2: Протяг (ΔT: ${shK.toFixed(1)} K)`;
-      document.getElementById('timerLabel').innerText = `До анализа: ${Math.floor(sec/60)} мин ${sec%60} сек`;
+      showStatus(`Фаза 2: Протяг (ΔT: ${shK.toFixed(1)} K)`, `До анализа: ${Math.floor(sec/60)} мин ${sec%60} сек`);
     } else if (shK <= (targetSH + 1.5)) {
       stopAutoProcess(`УСПЕШНО ЗАПРАВЛЕНО! (ΔT = ${shK.toFixed(1)} K)`, 'OK');
     } else {
@@ -613,7 +615,7 @@ function runAutoStateMachine() {
       const stepG = Math.min(0.8, +(maxDose - state.dosed).toFixed(1));
       sendCmd({ cmd: "pshik", g: stepG });
       auto.soakEndTime = Date.now() + 360000;
-      document.getElementById('phaseLabel').innerText = `Фаза 3: Авто-пшик #${auto.trimCount} (+${stepG} г)`;
+      showStatus(`Фаза 3: Авто-пшик #${auto.trimCount} (+${stepG} г)`, "Ожидание выравнивания...");
     }
   }
 }
