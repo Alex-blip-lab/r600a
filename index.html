@@ -99,8 +99,8 @@
   .sub-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 10px; min-height: 68px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
   .metric-lbl { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 500; }
   .metric-val { font-size: 20px; font-weight: 500; margin: 2px 0; }
-  .tank-bar-bg { width: 100%; height: 7px; background: #dbeafe; border-radius: 99px; overflow: hidden; margin-top: 6px; }
-  .tank-bar-fill { height: 100%; width: 75%; background: var(--blue); border-radius: 99px; transition: width 0.3s, background 0.3s; }
+  .tank-bar-bg { width: 100%; height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .tank-bar-fill { height: 100%; width: 0%; background: #cbd5e1; border-radius: 99px; transition: width 0.3s, background 0.3s; }
 
   .row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
   .equal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
@@ -203,10 +203,10 @@
     <div class="sq-grid">
       <div class="sq-card">
         <div class="sq-title">Давление LP</div>
-        <div class="sq-main" id="valPress" style="color:var(--blue)">0.00 бар</div>
+        <div class="sq-main" id="valPress" style="color:var(--muted)">--.-- бар</div>
         <div class="sq-divider"></div>
         <div class="sq-title">T кипения</div>
-        <div class="sq-sub-val" id="valBoil" style="color:#0891b2">-11.8 °C</div>
+        <div class="sq-sub-val" id="valBoil" style="color:var(--muted)">--.- °C</div>
       </div>
 
       <div class="sq-card" id="shCard">
@@ -215,7 +215,7 @@
         <div class="sq-divider"></div>
         <div class="sq-title">Перегрев ΔT</div>
         <div class="sq-sub-val" id="valSH" style="color:var(--muted)">--.- K</div>
-        <div class="sq-hint" id="shHint">Датчик T не подключен</div>
+        <div class="sq-hint" id="shHint">Нет связи со станцией</div>
       </div>
     </div>
 
@@ -227,7 +227,7 @@
 
       <div class="sub-box">
         <div class="metric-lbl">Остаток в баллоне</div>
-        <div class="metric-val" id="valWeight" style="color:var(--text)">450.0 г</div>
+        <div class="metric-val" id="valWeight" style="color:var(--muted)">--.- г</div>
         <div class="tank-bar-bg">
           <div id="tankBarFill" class="tank-bar-fill"></div>
         </div>
@@ -279,8 +279,8 @@
         <div class="sq-main" id="autoValDosed" style="color:var(--accent)">0.0 г</div>
         <div class="sq-divider"></div>
         <div class="sq-title">Давление LP / Кип.</div>
-        <div class="sq-sub-val" id="autoValPress" style="color:var(--blue)">0.00 бар</div>
-        <div class="sq-hint" id="autoValBoil">T кип: -11.8 °C</div>
+        <div class="sq-sub-val" id="autoValPress" style="color:var(--muted)">--.-- бар</div>
+        <div class="sq-hint" id="autoValBoil">T кип: --.- °C</div>
       </div>
 
       <div class="sq-card" id="autoShCard">
@@ -289,7 +289,7 @@
         <div class="sq-divider"></div>
         <div class="sq-title">Перегрев ΔT</div>
         <div class="sq-sub-val" id="autoValSH" style="color:var(--muted)">--.- K</div>
-        <div class="sq-hint" id="autoShHint">Датчик T не подключен</div>
+        <div class="sq-hint" id="autoShHint">Нет связи со станцией</div>
       </div>
     </div>
   </div>
@@ -301,7 +301,7 @@
 <div id="serviceView" class="hidden">
   <div class="card">
     <div class="card-title">Вес пустого баллона</div>
-    <div class="srv-note">Введите вес пустого баллона — приложение автоматически посчитает чистый остаток газа (нетто).</div>
+    <div class="srv-note">Введите вес пустого баллона — станция сохранит его в своей памяти и будет считать чистый остаток газа (нетто).</div>
     <div class="row">
       <div class="field">
         <label>Пустой баллон (г)</label>
@@ -309,7 +309,7 @@
       </div>
       <div class="field">
         <label>Остаток газа (нетто)</label>
-        <input type="text" id="srvNetGasLive" value="450.0 г" readonly>
+        <input type="text" id="srvNetGasLive" value="--.- г" readonly>
       </div>
     </div>
     <button class="btn-sec ok" style="width:100%; padding:12px;" onclick="applyBottleTare()">Ввод</button>
@@ -319,7 +319,7 @@
     <div class="card-title">Датчик давления LP</div>
     <div class="srv-note">Откройте коллектор в атмосферу (0.00 бар) и нажмите «Обнулить датчик».</div>
     <div class="equal-grid">
-      <input type="text" id="srvPressLive" class="equal-box" value="0.00 бар" readonly>
+      <input type="text" id="srvPressLive" class="equal-box" value="--.-- бар" readonly>
       <button class="equal-btn" onclick="zeroPressConfirm()">Обнулить датчик</button>
     </div>
   </div>
@@ -334,7 +334,7 @@
       </div>
       <div class="field">
         <label>Общий вес (брутто)</label>
-        <input type="text" id="srvWeightLive" value="450.0 г" readonly>
+        <input type="text" id="srvWeightLive" value="--.- г" readonly>
       </div>
     </div>
     <div class="row" style="margin-bottom:0;">
@@ -358,20 +358,22 @@
 const BLE_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
 const BLE_RX_CHAR_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
 const BLE_TX_CHAR_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
 const ANTOINE = {
-  "R600a": { A: 3.88918, B: 883.82, C: 239.43 }, // 0.00 бар -> -11.7 °C | +2.00 бар -> +20.0 °C | -0.50 бар -> -26.5 °C
-  "R134a": { A: 4.18725, B: 894.15, C: 240.00 }, // 0.00 бар -> -26.1 °C | +2.00 бар -> +0.8 °C  | -0.50 бар -> -39.5 °C
-  "R22":   { A: 4.08804, B: 842.52, C: 247.35 }, // 0.00 бар -> -40.8 °C | +2.00 бар -> -14.1 °C | -0.50 бар -> -53.9 °C
-  "R12":   { A: 3.96150, B: 847.24, C: 244.15 }, // 0.00 бар -> -29.8 °C | +2.00 бар -> -1.4 °C  | -0.50 бар -> -43.5 °C
-  "R404A": { A: 4.16535, B: 841.80, C: 248.75 }, // 0.00 бар -> -46.5 °C | +2.00 бар -> -20.8 °C | -0.50 бар -> -59.2 °C
-  "R410A": { A: 4.24178, B: 840.13, C: 249.65 }, // 0.00 бар -> -51.4 °C | +2.00 бар -> -26.2 °C | -0.50 бар -> -63.9 °C
-  "R290":  { A: 3.98883, B: 822.17, C: 248.75 }  // 0.00 бар -> -42.1 °C | +2.00 бар -> -14.8 °C | -0.50 бар -> -55.4 °C
+  "R600a": { A: 3.88918, B: 883.82, C: 239.43 },
+  "R134a": { A: 4.18725, B: 894.15, C: 240.00 },
+  "R22":   { A: 4.08804, B: 842.52, C: 247.35 },
+  "R12":   { A: 3.96150, B: 847.24, C: 244.15 },
+  "R404A": { A: 4.16535, B: 841.80, C: 248.75 },
+  "R410A": { A: 4.24178, B: 840.13, C: 249.65 },
+  "R290":  { A: 3.98883, B: 822.17, C: 248.75 }
 };
+
 let selectedGas = "R600a", plateGas = "R134a / R22", currentView = "MAIN";
 let manualMass = 45.0, calcNorm600 = 42.0, baseDose = 39.1, maxDose = 44.1;
 let bottleTare = parseFloat(localStorage.getItem('station_bottle_tare')) || 0;
 let maxNetGasSeen = parseFloat(localStorage.getItem('station_max_net_gas')) || 450.0;
-let state = { weight: 450.0, dosed: 0.0, pressure: 0.00, tempPipe: null, batPct: null };
+let state = { weight: null, dosed: 0.0, pressure: null, tempPipe: null, batPct: null };
 let auto = { running: false, phase: "IDLE", soakEndTime: 0, trimCount: 0, loopId: null };
 let manualTarget = 0, soundEnabled = true, audioCtx = null;
 let bleDevice = null, bleRxChar = null, bleTxChar = null, bleBuffer = "";
@@ -404,10 +406,12 @@ function previewBottleTare() {
 function applyBottleTare() {
   bottleTare = Math.max(0, parseFloat(document.getElementById('inBottleTare').value) || 0);
   localStorage.setItem('station_bottle_tare', bottleTare);
-  const netNow = Math.max(0, +(state.weight - bottleTare).toFixed(1));
-  if (netNow > 20) {
-    maxNetGasSeen = netNow;
-    localStorage.setItem('station_max_net_gas', maxNetGasSeen);
+  if (state.weight !== null && !isNaN(state.weight)) {
+    const netNow = Math.max(0, +(state.weight - bottleTare).toFixed(1));
+    if (netNow > 20) {
+      maxNetGasSeen = netNow;
+      localStorage.setItem('station_max_net_gas', maxNetGasSeen);
+    }
   }
   sendCmd({ cmd: "set_bottle_tare", tare_g: bottleTare });
   notifySound('OK');
@@ -613,6 +617,10 @@ function setBleConnectedUI(isConnected) {
     updateBatteryBadge(false);
     bleRxChar = null;
     bleTxChar = null;
+    state.weight = null;
+    state.pressure = null;
+    state.tempPipe = null;
+    updateUI();
   }
 }
 
@@ -640,7 +648,7 @@ async function connectBLE() {
 
     setBleConnectedUI(true);
     notifySound('OK');
-    sendCmd({ cmd: "set_bottle_tare", tare_g: bottleTare });
+    sendCmd({ cmd: "get_state" });
   } catch (err) {
     if (err.name !== 'NotFoundError') {
       alert("Ошибка Bluetooth: " + err.message);
@@ -662,6 +670,11 @@ function handleBleData(event) {
       if (d.dosed !== undefined) state.dosed = d.dosed;
       if (d.pressure !== undefined) state.pressure = d.pressure;
       if (d.bat !== undefined) state.batPct = d.bat;
+      if (d.tare !== undefined) {
+        bottleTare = d.tare;
+        localStorage.setItem('station_bottle_tare', bottleTare);
+        document.getElementById('inBottleTare').value = bottleTare;
+      }
       if (d.tempPipe !== undefined) {
         state.tempPipe = (d.tempPipe === null || d.tempPipe <= -100 || d.tempPipe >= 150) ? null : d.tempPipe;
       }
@@ -718,45 +731,74 @@ function updateChargeButtonProgress() {
 }
 
 function updateUI() {
-  const tBoil = calcBoilTemp(selectedGas, state.pressure);
-  const tBoil600 = calcBoilTemp("R600a", state.pressure);
-  const netGas = +(state.weight - bottleTare).toFixed(1);
-
-  if (netGas > maxNetGasSeen && netGas < 2000) {
-    maxNetGasSeen = netGas;
-    localStorage.setItem('station_max_net_gas', maxNetGasSeen);
-  }
+  const isWeightValid = (state.weight !== null && !isNaN(state.weight));
+  const isPressValid  = (state.pressure !== null && !isNaN(state.pressure));
+  const isBleOnline   = !!(bleDevice && bleDevice.gatt && bleDevice.gatt.connected);
 
   updateChargeButtonProgress();
+  document.getElementById('valDosed').innerText     = state.dosed.toFixed(1) + " г";
+  document.getElementById('autoValDosed').innerText = state.dosed.toFixed(1) + " г";
 
-  document.getElementById('valPress').innerText  = `${state.pressure > 0 ? '+' : ''}${state.pressure.toFixed(2)} бар`;
-  document.getElementById('valBoil').innerText   = `${tBoil > 0 ? '+' : ''}${tBoil.toFixed(1)} °C`;
-  document.getElementById('valDosed').innerText  = state.dosed.toFixed(1) + " г";
+  const pressEl     = document.getElementById('valPress');
+  const boilEl      = document.getElementById('valBoil');
+  const autoPressEl = document.getElementById('autoValPress');
+  const autoBoilEl  = document.getElementById('autoValBoil');
+
+  let tBoil = -11.7, tBoil600 = -11.7;
+
+  if (!isPressValid) {
+    pressEl.innerText     = "--.-- бар"; pressEl.style.color     = "var(--muted)";
+    boilEl.innerText      = "--.- °C";   boilEl.style.color      = "var(--muted)";
+    autoPressEl.innerText = "--.-- бар"; autoPressEl.style.color = "var(--muted)";
+    autoBoilEl.innerText  = "T кип: --.- °C";
+    document.getElementById('srvPressLive').value = "--.-- бар";
+  } else {
+    tBoil    = calcBoilTemp(selectedGas, state.pressure);
+    tBoil600 = calcBoilTemp("R600a", state.pressure);
+
+    pressEl.innerText     = `${state.pressure > 0 ? '+' : ''}${state.pressure.toFixed(2)} бар`;
+    pressEl.style.color     = "var(--blue)";
+    boilEl.innerText      = `${tBoil > 0 ? '+' : ''}${tBoil.toFixed(1)} °C`;
+    boilEl.style.color      = "#0891b2";
+
+    autoPressEl.innerText = `${state.pressure > 0 ? '+' : ''}${state.pressure.toFixed(2)} бар`;
+    autoPressEl.style.color = "var(--blue)";
+    autoBoilEl.innerText  = `T кип: ${tBoil600 > 0 ? '+' : ''}${tBoil600.toFixed(1)} °C`;
+    document.getElementById('srvPressLive').value = `${state.pressure > 0 ? '+' : ''}${state.pressure.toFixed(2)} бар`;
+  }
 
   const weightEl = document.getElementById('valWeight');
   const tankFill = document.getElementById('tankBarFill');
-  weightEl.innerText = netGas.toFixed(1) + " г";
 
-  const tankPct = maxNetGasSeen > 0 ? Math.max(0, Math.min(100, (netGas / maxNetGasSeen) * 100)) : 0;
-  tankFill.style.width = tankPct.toFixed(0) + "%";
-  if (netGas <= 25.0 || tankPct <= 15) {
-    weightEl.style.color = "var(--red)";
-    tankFill.style.background = "var(--red)";
-  } else if (tankPct <= 35) {
-    weightEl.style.color = "var(--orange)";
-    tankFill.style.background = "var(--orange)";
+  if (!isWeightValid) {
+    weightEl.innerText = "--.- г";
+    weightEl.style.color = "var(--muted)";
+    tankFill.style.width = "0%";
+    tankFill.style.background = "#cbd5e1";
+    document.getElementById('srvNetGasLive').value = "--.- г";
+    document.getElementById('srvWeightLive').value = "--.- г";
   } else {
-    weightEl.style.color = "var(--text)";
-    tankFill.style.background = "var(--blue)";
+    const netGas = +(state.weight - bottleTare).toFixed(1);
+    if (netGas > maxNetGasSeen && netGas < 2000) {
+      maxNetGasSeen = netGas;
+      localStorage.setItem('station_max_net_gas', maxNetGasSeen);
+    }
+    weightEl.innerText = netGas.toFixed(1) + " г";
+    const tankPct = maxNetGasSeen > 0 ? Math.max(0, Math.min(100, (netGas / maxNetGasSeen) * 100)) : 0;
+    tankFill.style.width = tankPct.toFixed(0) + "%";
+    if (netGas <= 25.0 || tankPct <= 15) {
+      weightEl.style.color = "var(--red)";
+      tankFill.style.background = "var(--red)";
+    } else if (tankPct <= 35) {
+      weightEl.style.color = "var(--orange)";
+      tankFill.style.background = "var(--orange)";
+    } else {
+      weightEl.style.color = "var(--text)";
+      tankFill.style.background = "var(--blue)";
+    }
+    document.getElementById('srvNetGasLive').value = netGas.toFixed(1) + " г";
+    document.getElementById('srvWeightLive').value = state.weight.toFixed(1) + " г";
   }
-
-  document.getElementById('autoValDosed').innerText = state.dosed.toFixed(1) + " г";
-  document.getElementById('autoValPress').innerText = `${state.pressure > 0 ? '+' : ''}${state.pressure.toFixed(2)} бар`;
-  document.getElementById('autoValBoil').innerText  = `T кип: ${tBoil600 > 0 ? '+' : ''}${tBoil600.toFixed(1)} °C`;
-
-  document.getElementById('srvNetGasLive').value = netGas.toFixed(1) + " г";
-  document.getElementById('srvWeightLive').value = state.weight.toFixed(1) + " г";
-  document.getElementById('srvPressLive').value  = `${state.pressure > 0 ? '+' : ''}${state.pressure.toFixed(2)} бар`;
 
   const pipeEl = document.getElementById('valPipe');
   const shEl   = document.getElementById('valSH');
@@ -768,16 +810,16 @@ function updateUI() {
   const autoHintEl = document.getElementById('autoShHint');
   const autoCardEl = document.getElementById('autoShCard');
 
-  if (!isTempConnected()) {
+  if (!isTempConnected() || !isPressValid) {
     pipeEl.innerText = "--.- °C"; pipeEl.style.color = "var(--muted)";
     shEl.innerText   = "--.- K";  shEl.style.color   = "var(--muted)";
     cardEl.style.borderColor = "var(--border)"; cardEl.style.background = "var(--input)";
-    hintEl.innerText = "Датчик T не подключен";
+    hintEl.innerText = isBleOnline ? "Датчик T не подключен" : "Нет связи со станцией";
 
     autoPipeEl.innerText = "--.- °C"; autoPipeEl.style.color = "var(--muted)";
     autoShEl.innerText   = "--.- K";  autoShEl.style.color   = "var(--muted)";
     autoCardEl.style.borderColor = "var(--border)"; autoCardEl.style.background = "var(--input)";
-    autoHintEl.innerText = "Датчик T не подключен";
+    autoHintEl.innerText = isBleOnline ? "Датчик T не подключен" : "Нет связи со станцией";
     return;
   }
 
@@ -873,6 +915,7 @@ function stopAutoProcess(reason, soundType) {
 function runAutoStateMachine() {
   if (!auto.running) return;
   if (!isTempConnected()) return stopAutoProcess("ОШИБКА: Потерян сигнал датчика температуры!", 'WARN');
+  if (state.pressure === null || isNaN(state.pressure)) return stopAutoProcess("ОШИБКА: Потерян сигнал датчика давления!", 'WARN');
 
   const tBoil = calcBoilTemp("R600a", state.pressure);
   const shK = +(state.tempPipe - tBoil).toFixed(1);
