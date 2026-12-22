@@ -27,7 +27,6 @@
   .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
   .card-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 10px; font-weight: 500; }
 
-  /* Вертикальная колонка: Хладагент -> Вес -> Залить */
   .params-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
   .gas-selector-wrap { position: relative; width: 100%; }
   .gas-main-btn {
@@ -69,7 +68,23 @@
     font-size: 24px; font-weight: 500; text-align: center; padding: 2px 0; outline: none;
   }
 
-  /* Выбор газа шильдика во вкладке Автозаправка */
+  .btn-progress {
+    position: relative; overflow: hidden; width: 100%; padding: 15px 10px;
+    border-radius: 12px; border: none; background: var(--accent); color: #ffffff;
+    font-size: 15px; font-weight: 500; cursor: pointer; text-transform: uppercase;
+    letter-spacing: 0.5px; transition: background 0.2s, color 0.2s;
+  }
+  .btn-progress.charging {
+    background: #dcfce7; color: #14532d; border: 1px solid #86efac;
+  }
+  .btn-progress-fill {
+    position: absolute; top: 0; left: 0; bottom: 0; width: 0%;
+    background: var(--accent); transition: width 0.25s ease-out; z-index: 1;
+  }
+  .btn-progress-label {
+    position: relative; z-index: 2;
+  }
+
   .plate-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
   .plate-btn {
     padding: 10px 2px; border-radius: 10px; border: 1px solid var(--border);
@@ -79,7 +94,6 @@
   .plate-btn.active { border-color: var(--blue); background: var(--blue-bg); color: var(--blue); font-weight: 500; }
   .plate-btn.active small { color: var(--blue); }
 
-  /* Два квадратных блока телеметрии */
   .sq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
   .sq-card {
     background: var(--input); border-radius: 14px; padding: 12px 10px;
@@ -93,7 +107,6 @@
   .sq-sub-val { font-size: 19px; font-weight: 500; }
   .sq-hint { font-size: 10px; color: var(--muted); }
 
-  /* Плашка весов */
   .weight-bar {
     background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px;
     padding: 10px; display: flex; justify-content: space-around; align-items: center; text-align: center;
@@ -101,7 +114,6 @@
   .metric-lbl { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 500; }
   .metric-val { font-size: 20px; font-weight: 500; margin: 2px 0; }
 
-  /* Кнопки и поля */
   .row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
   .field { flex: 1; }
   .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
@@ -136,7 +148,6 @@
 <!-- 1. ОСНОВНОЙ РАБОЧИЙ ЭКРАН -->
 <div id="mainView">
 
-  <!-- Блок 1: Хладагент -> Вес -> Залить -->
   <div class="card" style="border-color:#bbf7d0;">
     <div class="params-stack">
       <div class="gas-selector-wrap">
@@ -166,7 +177,11 @@
         <button class="mass-step-btn" onclick="stepMass(1)">▲</button>
       </div>
 
-      <button class="btn-main" onclick="startManualBaseFill()">ЗАЛИТЬ (<span id="btnManualMass">45.0</span> г)</button>
+      <button id="btnChargeMain" class="btn-progress" onclick="startManualBaseFill()">
+        <div id="chargeFillBar" class="btn-progress-fill"></div>
+        <span id="chargeBtnLabel" class="btn-progress-label">ЗАПРАВКА</span>
+        <span id="btnManualMass" class="hidden">45.0</span>
+      </button>
     </div>
 
     <div id="statusPanel" class="status-panel hidden">
@@ -175,9 +190,8 @@
     </div>
   </div>
 
-  <!-- Блок 2: Показания контура и весов -->
   <div class="card">
-    <div class="card-title">Показания контура (<span id="activeGasBadge" style="color:var(--accent)">R600a</span>)</div>
+    <span id="activeGasBadge" class="hidden">R600a</span>
     <div class="sq-grid">
       <div class="sq-card">
         <div class="sq-title">Давление LP</div>
@@ -210,18 +224,15 @@
     </div>
   </div>
 
-  <!-- Кнопка открытия автозаправки над кнопкой СТОП -->
-  <button class="btn-auto-open" onclick="openAutoView()">🤖 АВТОЗАПРАВКА (ПО ШИЛЬДИКУ)</button>
-
-  <!-- Красная кнопка СТОП в самом низу экрана -->
+  <button class="btn-auto-open" onclick="openAutoView()">ЗАПРАВКА ПО ШИЛЬДИКУ</button>
   <button class="btn-stop-bottom" onclick="emergencyStop()">СТОП КЛАПАН</button>
 
 </div>
 
-<!-- 2. ВКЛАДКА АВТОЗАПРАВКИ ПО ШИЛЬДИКУ (ЗАПРАВКА R600a С БЫСТРОЙ ПОДГОНКОЙ ΔT) -->
+<!-- 2. ВКЛАДКА ЗАПРАВКИ ПО ШИЛЬДИКУ -->
 <div id="autoView" class="hidden">
   <div class="card" style="border-color:#7dd3fc;">
-    <div class="card-title">Данные с шильдика холодильника</div>
+    <div class="card-title">Заправка по шильдику</div>
     <div class="srv-note">Станция заправляет <b>R600a</b>. Если на шильдике указан другой газ, доза R600a рассчитывается автоматически с коэффициентом <b>42%</b>.</div>
 
     <div class="plate-grid">
@@ -236,10 +247,6 @@
         <label id="plateMassLbl">Вес R600a по шильдику (г)</label>
         <input type="number" id="inPlateMass" value="45" oninput="recalcAuto()">
       </div>
-      <div class="field">
-        <label>Целевой перегрев ΔT (K)</label>
-        <input type="number" id="inTargetSH" value="36.0" step="0.5">
-      </div>
     </div>
 
     <div class="calc-box">
@@ -248,7 +255,7 @@
       <div>Макс. потолок подгонки: <span id="outMaxAuto" style="color:var(--orange)">47.3 г</span></div>
     </div>
 
-    <button id="btnStartAuto" class="btn-main blue" onclick="startAutoProcess()">ЗАПУСТИТЬ БЫСТРУЮ АВТОЗАПРАВКУ</button>
+    <button id="btnStartAuto" class="btn-main blue" onclick="startAutoProcess()">ЗАПУСТИТЬ ЗАПРАВКУ ПО ШИЛЬДИКУ</button>
 
     <div id="autoStatusPanel" class="status-panel hidden">
       <div class="phase-text" id="autoPhaseLabel"></div>
@@ -256,29 +263,25 @@
     </div>
   </div>
 
-  <!-- Живая телеметрия во время автозаправки -->
   <div class="card">
     <div class="card-title">Контроль протяга R600a в реальном времени</div>
-    <div class="weight-bar" style="margin-bottom:8px;">
-      <div>
-        <div class="metric-lbl">Залито R600a</div>
-        <div class="metric-val" id="autoValDosed" style="color:var(--accent)">0.0 г</div>
+    <div class="sq-grid" style="margin-bottom:0;">
+      <div class="sq-card">
+        <div class="sq-title">Залито R600a</div>
+        <div class="sq-main" id="autoValDosed" style="color:var(--accent)">0.0 г</div>
+        <div class="sq-divider"></div>
+        <div class="sq-title">Давление LP / Кип.</div>
+        <div class="sq-sub-val" id="autoValPress" style="color:var(--blue)">0.00 бар</div>
+        <div class="sq-hint" id="autoValBoil">T кип: -11.8 °C</div>
       </div>
-      <div style="border-left:1px solid #bae6fd; height:32px;"></div>
-      <div>
-        <div class="metric-lbl">Давление LP / Кипение</div>
-        <div class="metric-val" id="autoValPressBoil" style="font-size:15px; color:var(--blue)">0.00 бар / -11.8 °C</div>
-      </div>
-    </div>
-    <div class="weight-bar" style="background:#f8fafc; border-color:var(--border);">
-      <div>
-        <div class="metric-lbl">T обратки</div>
-        <div class="metric-val" id="autoValPipe" style="font-size:17px;">--.- °C</div>
-      </div>
-      <div style="border-left:1px solid var(--border); height:32px;"></div>
-      <div>
-        <div class="metric-lbl">Текущий перегрев ΔT</div>
-        <div class="metric-val" id="autoValSH" style="font-size:17px;">--.- K</div>
+
+      <div class="sq-card" id="autoShCard">
+        <div class="sq-title">T обратки</div>
+        <div class="sq-main" id="autoValPipe" style="color:var(--muted)">--.- °C</div>
+        <div class="sq-divider"></div>
+        <div class="sq-title">Перегрев ΔT</div>
+        <div class="sq-sub-val" id="autoValSH" style="color:var(--muted)">--.- K</div>
+        <div class="sq-hint" id="autoShHint">Датчик T не подключен</div>
       </div>
     </div>
   </div>
@@ -290,10 +293,33 @@
 <!-- 3. СЕРВИСНАЯ ВКЛАДКА -->
 <div id="serviceView" class="hidden">
   <div class="card">
-    <div class="card-title">Быстрый сброс нулей</div>
+    <div class="card-title">Вес пустого баллона (тара)</div>
+    <div class="srv-note">Укажите вес пустого баллона, чтобы на главном экране отображался чистый остаток газа (нетто).</div>
+    <div class="row">
+      <div class="field">
+        <label>Пустой баллон (г)</label>
+        <input type="number" id="inBottleTare" value="0" step="0.5" oninput="saveBottleTare()">
+      </div>
+      <div class="field">
+        <label>Чистый остаток (нетто)</label>
+        <input type="text" id="srvNetGasLive" value="450.0 г" readonly>
+      </div>
+    </div>
     <div class="row" style="margin-bottom:0;">
-      <button class="btn-sec" onclick="sendCmd({cmd:'tare'})">Обнулить весы (Тара)</button>
-      <button class="btn-sec" onclick="sendCmd({cmd:'zero_press'})">Сброс 0.00 бар</button>
+      <button class="btn-sec" onclick="setBottleTareZero()">Без вычета (0 г)</button>
+      <button class="btn-sec pshik" onclick="captureCurrentAsBottleTare()">Запомнить текущий как пустой</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Датчик давления LP</div>
+    <div class="srv-note">Откройте коллектор в атмосферу (0.00 бар) и нажмите «Обнулить датчик».</div>
+    <div class="row" style="margin-bottom:0;">
+      <div class="field" style="flex:0.8;">
+        <label>Сейчас</label>
+        <input type="text" id="srvPressLive" value="0.00 бар" readonly>
+      </div>
+      <button class="btn-sec pshik" style="flex:1.2; padding:12px;" onclick="zeroPressConfirm()">Обнулить датчик</button>
     </div>
   </div>
 
@@ -306,32 +332,13 @@
         <input type="number" id="calWeightRef" value="500" step="0.1">
       </div>
       <div class="field">
-        <label>Текущие весы</label>
+        <label>Общий вес (брутто)</label>
         <input type="text" id="srvWeightLive" value="450.0 г" readonly>
       </div>
     </div>
     <div class="row" style="margin-bottom:0;">
       <button class="btn-sec" onclick="sendCmd({cmd:'tare'})">1. Тара (0 г)</button>
       <button class="btn-sec pshik" onclick="calScale()">2. Калибровать</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">Калибровка датчика давления LP</div>
-    <div class="srv-note">Откройте коллектор в атмосферу (0.00 бар) для сброса нуля или введите эталонное давление по манометру.</div>
-    <div class="row">
-      <div class="field">
-        <label>Эталон (бар)</label>
-        <input type="number" id="calPressRef" value="0.00" step="0.01">
-      </div>
-      <div class="field">
-        <label>Датчик LP сейчас</label>
-        <input type="text" id="srvPressLive" value="0.00 бар" readonly>
-      </div>
-    </div>
-    <div class="row" style="margin-bottom:0;">
-      <button class="btn-sec" onclick="sendCmd({cmd:'zero_press'})">Сброс 0.00 бар</button>
-      <button class="btn-sec pshik" onclick="calPressure()">Задать эталон</button>
     </div>
   </div>
 
@@ -359,9 +366,37 @@ const ANTOINE = {
 
 let selectedGas = "R600a", plateGas = "R600a", currentView = "MAIN";
 let manualMass = 45.0, calcNorm600 = 45.0, baseDose = 41.9, maxDose = 47.3;
+let bottleTare = parseFloat(localStorage.getItem('station_bottle_tare')) || 0;
 let state = { weight: 450.0, dosed: 0.0, pressure: 0.00, tempPipe: null };
 let auto = { running: false, phase: "IDLE", soakEndTime: 0, trimCount: 0, loopId: null };
 let manualTarget = 0, soundEnabled = true, audioCtx = null, ws = null;
+
+document.getElementById('inBottleTare').value = bottleTare;
+
+function saveBottleTare() {
+  bottleTare = Math.max(0, parseFloat(document.getElementById('inBottleTare').value) || 0);
+  localStorage.setItem('station_bottle_tare', bottleTare);
+  sendCmd({ cmd: "set_bottle_tare", tare_g: bottleTare });
+  updateUI();
+}
+
+function setBottleTareZero() {
+  document.getElementById('inBottleTare').value = 0;
+  saveBottleTare();
+}
+
+function captureCurrentAsBottleTare() {
+  const cur = Math.max(0, +state.weight.toFixed(1));
+  document.getElementById('inBottleTare').value = cur;
+  saveBottleTare();
+  notifySound('OK');
+  alert(`Вес пустого баллона запомнен: ${cur.toFixed(1)} г`);
+}
+
+function zeroPressConfirm() {
+  sendCmd({ cmd: "zero_press" });
+  notifySound('OK');
+}
 
 function isTempConnected() {
   return state.tempPipe !== null && state.tempPipe !== undefined && !isNaN(state.tempPipe) && state.tempPipe > -100 && state.tempPipe < 150;
@@ -397,7 +432,9 @@ function playTone(freq, duration, delay) {
 
 function notifySound(type) {
   unlockAudio();
-  if (navigator.vibrate) navigator.vibrate(type === 'WARN' ? [200, 100, 200, 100, 300] : [250, 120, 400]);
+  if (navigator.vibrate) {
+    navigator.vibrate(type === 'WARN' ? [200, 100, 200, 100, 300] : [250, 120, 400]);
+  }
   if (!soundEnabled) return;
   if (type === 'WARN') {
     playTone(440, 0.18, 0.0); playTone(440, 0.18, 0.24); playTone(330, 0.35, 0.48);
@@ -429,7 +466,6 @@ function toggleServiceView() {
 }
 
 function openAutoView() {
-  // Переключаем активный газ на R600a, так как автозаправка всегда заправляет R600a
   selectedGas = "R600a";
   document.getElementById('selectedGasText').innerText = "R600a";
   document.getElementById('activeGasBadge').innerText = "R600a";
@@ -441,7 +477,7 @@ function openAutoView() {
 }
 
 function closeAutoView() {
-  if (auto.running && !confirm("Автозаправка ещё идёт. Выйти на главный экран (процесс продолжится в фоне)?")) return;
+  if (auto.running && !confirm("Заправка ещё идёт. Выйти на главный экран (процесс продолжится в фоне)?")) return;
   switchView('MAIN');
 }
 
@@ -451,14 +487,6 @@ function calScale() {
   sendCmd({ cmd: "cal_scale", ref_g: ref });
   notifySound('OK');
   alert(`Команда калибровки весов на ${ref} г отправлена.`);
-}
-
-function calPressure() {
-  const ref = parseFloat(document.getElementById('calPressRef').value);
-  if (isNaN(ref)) return alert("Введите эталонное давление в барах!");
-  sendCmd({ cmd: "cal_press", ref_bar: ref });
-  notifySound('OK');
-  alert(`Калибровка давления по эталону ${ref.toFixed(2)} бар отправлена.`);
 }
 
 function toggleGasMenu() {
@@ -507,7 +535,6 @@ function pickPlateGas(gas, btnEl) {
 
 function recalcAuto() {
   const plateMass = parseFloat(document.getElementById('inPlateMass').value) || 0;
-  // Если газ на шильдике не R600a -> автоматический пересчёт в R600a с коэффициентом 42% (0.42)
   const coeff = (plateGas === "R600a") ? 1.00 : 0.42;
   calcNorm600 = +(plateMass * coeff).toFixed(1);
   baseDose    = +(calcNorm600 * 0.93).toFixed(1);
@@ -524,6 +551,7 @@ function connectWS() {
     ws.onopen = () => {
       document.getElementById('connBadge').innerText = "ESP32 ONLINE";
       document.getElementById('connBadge').classList.add('online');
+      sendCmd({ cmd: "set_bottle_tare", tare_g: bottleTare });
     };
     ws.onclose = () => {
       document.getElementById('connBadge').innerText = "OFFLINE";
@@ -565,18 +593,43 @@ function showAutoStatus(phase, timer) {
   document.getElementById('autoTimerLabel').innerText = timer || "";
 }
 
+function updateChargeButtonProgress() {
+  const btn = document.getElementById('btnChargeMain');
+  const bar = document.getElementById('chargeFillBar');
+  const lbl = document.getElementById('chargeBtnLabel');
+
+  if (manualTarget > 0) {
+    const pct = Math.max(0, Math.min(100, (state.dosed / manualTarget) * 100));
+    btn.classList.add('charging');
+    bar.style.width = pct.toFixed(1) + "%";
+    lbl.innerText = `ЗАПРАВКА • ${Math.round(pct)}% (${state.dosed.toFixed(1)} / ${manualTarget.toFixed(1)} г)`;
+  } else {
+    btn.classList.remove('charging');
+    bar.style.width = "0%";
+    lbl.innerText = "ЗАПРАВКА";
+  }
+}
+
 function updateUI() {
   const tBoil = calcBoilTemp(selectedGas, state.pressure);
   const tBoil600 = calcBoilTemp("R600a", state.pressure);
+  const netGas = +(state.weight - bottleTare).toFixed(1);
+
+  updateChargeButtonProgress();
 
   document.getElementById('valPress').innerText  = `${state.pressure > 0 ? '+' : ''}${state.pressure.toFixed(2)} бар`;
   document.getElementById('valBoil').innerText   = `${tBoil > 0 ? '+' : ''}${tBoil.toFixed(1)} °C`;
   document.getElementById('valDosed').innerText  = state.dosed.toFixed(1) + " г";
-  document.getElementById('valWeight').innerText = state.weight.toFixed(1) + " г";
 
-  // Обновление живых полей во вкладке Автозаправки и Сервиса
+  const weightEl = document.getElementById('valWeight');
+  weightEl.innerText = netGas.toFixed(1) + " г";
+  weightEl.style.color = (bottleTare > 0 && netGas <= 15.0) ? "var(--red)" : "var(--text)";
+
   document.getElementById('autoValDosed').innerText = state.dosed.toFixed(1) + " г";
-  document.getElementById('autoValPressBoil').innerText = `${state.pressure > 0 ? '+' : ''}${state.pressure.toFixed(2)} бар / ${tBoil600.toFixed(1)} °C`;
+  document.getElementById('autoValPress').innerText = `${state.pressure > 0 ? '+' : ''}${state.pressure.toFixed(2)} бар`;
+  document.getElementById('autoValBoil').innerText  = `T кип: ${tBoil600 > 0 ? '+' : ''}${tBoil600.toFixed(1)} °C`;
+
+  document.getElementById('srvNetGasLive').value = netGas.toFixed(1) + " г";
   document.getElementById('srvWeightLive').value = state.weight.toFixed(1) + " г";
   document.getElementById('srvPressLive').value  = `${state.pressure > 0 ? '+' : ''}${state.pressure.toFixed(2)} бар`;
 
@@ -584,6 +637,11 @@ function updateUI() {
   const shEl   = document.getElementById('valSH');
   const hintEl = document.getElementById('shHint');
   const cardEl = document.getElementById('shCard');
+
+  const autoPipeEl = document.getElementById('autoValPipe');
+  const autoShEl   = document.getElementById('autoValSH');
+  const autoHintEl = document.getElementById('autoShHint');
+  const autoCardEl = document.getElementById('autoShCard');
 
   if (!isTempConnected()) {
     pipeEl.innerText = "--.- °C";
@@ -594,8 +652,13 @@ function updateUI() {
     cardEl.style.background  = "var(--input)";
     hintEl.innerText = "Датчик T не подключен";
 
-    document.getElementById('autoValPipe').innerText = "--.- °C";
-    document.getElementById('autoValSH').innerText   = "--.- K";
+    autoPipeEl.innerText = "--.- °C";
+    autoPipeEl.style.color = "var(--muted)";
+    autoShEl.innerText   = "--.- K";
+    autoShEl.style.color = "var(--muted)";
+    autoCardEl.style.borderColor = "var(--border)";
+    autoCardEl.style.background  = "var(--input)";
+    autoHintEl.innerText = "Датчик T не подключен";
     return;
   }
 
@@ -606,8 +669,9 @@ function updateUI() {
   pipeEl.style.color = "var(--text)";
   shEl.innerText = `${shK.toFixed(1)} K`;
 
-  document.getElementById('autoValPipe').innerText = `${state.tempPipe > 0 ? '+' : ''}${state.tempPipe.toFixed(1)} °C`;
-  document.getElementById('autoValSH').innerText   = `${shK600.toFixed(1)} K`;
+  autoPipeEl.innerText = `${state.tempPipe > 0 ? '+' : ''}${state.tempPipe.toFixed(1)} °C`;
+  autoPipeEl.style.color = "var(--text)";
+  autoShEl.innerText = `${shK600.toFixed(1)} K`;
 
   if (state.tempPipe <= 2.0 || shK < 15.0) {
     shEl.style.color = "var(--red)";
@@ -625,26 +689,50 @@ function updateUI() {
     cardEl.style.background  = "var(--input)";
     hintEl.innerText = "Идет протяг / недозаправка";
   }
+
+  if (state.tempPipe <= 2.0 || shK600 < 15.0) {
+    autoShEl.style.color = "var(--red)";
+    autoCardEl.style.borderColor = "#fca5a5";
+    autoCardEl.style.background  = "#fef2f2";
+    autoHintEl.innerText = "Риск обмерзания хвоста!";
+  } else if (shK600 <= 39.0) {
+    autoShEl.style.color = "var(--accent)";
+    autoCardEl.style.borderColor = "#86efac";
+    autoCardEl.style.background  = "#f0fdf4";
+    autoHintEl.innerText = "Идеальный протяг";
+  } else {
+    autoShEl.style.color = "var(--blue)";
+    autoCardEl.style.borderColor = "var(--border)";
+    autoCardEl.style.background  = "var(--input)";
+    autoHintEl.innerText = "Идет протяг / недозаправка";
+  }
 }
 
 function startManualBaseFill() {
   if (manualMass <= 0) return alert("Введите вес заправки!");
   unlockAudio();
   manualTarget = manualMass;
+  updateChargeButtonProgress();
   sendCmd({ cmd: "CHARGE_MASS", gas: selectedGas, target_g: manualMass });
   showMainStatus(`Залив ${selectedGas}: ${manualMass.toFixed(1)} г`, "Идет подача фреона...");
 }
 
 function checkManualFinish() {
   if (manualTarget > 0 && state.dosed >= (manualTarget - 0.1)) {
+    const bar = document.getElementById('chargeFillBar');
+    const lbl = document.getElementById('chargeBtnLabel');
+    bar.style.width = "100%";
+    lbl.innerText = `ГОТОВО • 100% (${state.dosed.toFixed(1)} г)`;
     manualTarget = 0;
     notifySound('OK');
     showMainStatus(`Доза ${selectedGas} (${state.dosed.toFixed(1)} г) залита!`, "Заправка завершена");
+    setTimeout(() => { if (manualTarget === 0) updateChargeButtonProgress(); }, 2500);
   }
 }
 
 function emergencyStop() {
   manualTarget = 0;
+  updateChargeButtonProgress();
   if (auto.running) {
     stopAutoProcess("Остановлено пользователем", false);
   } else {
@@ -653,6 +741,8 @@ function emergencyStop() {
     showAutoStatus("Клапан закрыт", `Текущая доза: ${state.dosed.toFixed(1)} г`);
   }
 }
+
+const TARGET_SH_K = 36.0;
 
 function startAutoProcess() {
   if (auto.running) return;
@@ -664,8 +754,7 @@ function startAutoProcess() {
   auto = { running: true, phase: "BASE_FILL", soakEndTime: 0, trimCount: 0, loopId: setInterval(runAutoStateMachine, 400) };
   document.getElementById('btnStartAuto').classList.add('hidden');
   sendCmd({
-    cmd: "AUTO_START", gas: "R600a", base_g: baseDose, max_g: maxDose,
-    target_sh: parseFloat(document.getElementById('inTargetSH').value) || 36.0
+    cmd: "AUTO_START", gas: "R600a", base_g: baseDose, max_g: maxDose, target_sh: TARGET_SH_K
   });
 }
 
@@ -677,15 +766,13 @@ function stopAutoProcess(reason, soundType) {
   if (soundType) notifySound(soundType);
 }
 
-// Максимально быстрая автозаправка R600a с динамическими пшиками по ΔT
 function runAutoStateMachine() {
   if (!auto.running) return;
-  const targetSH = parseFloat(document.getElementById('inTargetSH').value) || 36.0;
   if (!isTempConnected()) return stopAutoProcess("ОШИБКА: Потерян сигнал датчика температуры!", 'WARN');
 
   const tBoil = calcBoilTemp("R600a", state.pressure);
   const shK = +(state.tempPipe - tBoil).toFixed(1);
-  const diff = +(shK - targetSH).toFixed(1);
+  const diff = +(shK - TARGET_SH_K).toFixed(1);
 
   if (auto.phase !== "BASE_FILL" && (state.tempPipe <= 2.0 || shK < 15.0)) {
     return stopAutoProcess(`СТОП: Риск обмерзания хвоста (T обр = ${state.tempPipe} °C)`, 'WARN');
@@ -698,32 +785,5 @@ function runAutoStateMachine() {
     showAutoStatus(`1/2 Залив базы 93% (${state.dosed.toFixed(1)} / ${baseDose} г)`, "Быстрая подача стартовой дозы...");
     if (state.dosed >= (baseDose - 0.15)) {
       auto.phase = "FAST_TRIM";
-      // Короткая начальная стабилизация 90 сек перед первой оценкой протяга
       auto.soakEndTime = Date.now() + 90000;
     }
-  } else if (auto.phase === "FAST_TRIM") {
-    const left = auto.soakEndTime - Date.now();
-    if (left > 0) {
-      const sec = Math.ceil(left / 1000);
-      showAutoStatus(`2/2 Быстрая подгонка (ΔT: ${shK.toFixed(1)} K / цель ${targetSH} K)`, `Замер через ${sec} сек...`);
-    } else if (diff <= 1.2) {
-      stopAutoProcess(`УСПЕШНО ЗАПРАВЛЕНО! (ΔT = ${shK.toFixed(1)} K)`, 'OK');
-    } else {
-      auto.trimCount++;
-      // Динамический шаг: чем дальше до целевого перегрева, тем крупнее пшик
-      const rawStep = diff > 10.0 ? 1.5 : (diff > 5.0 ? 0.9 : 0.4);
-      const stepG = Math.min(rawStep, +(maxDose - state.dosed).toFixed(1));
-      if (stepG <= 0.1) return stopAutoProcess(`ЗАВЕРШЕНО: Залита полная доза (${state.dosed.toFixed(1)} г)`, 'OK');
-
-      sendCmd({ cmd: "pshik", g: stepG });
-      // Ускоренная пауза стабилизации после пшика: 45 секунд
-      auto.soakEndTime = Date.now() + 45000;
-      showAutoStatus(`Авто-пшик #${auto.trimCount} (+${stepG} г)`, `Разница ΔT: +${diff.toFixed(1)} K — ускоренная доводка`);
-    }
-  }
-}
-
-recalc(); recalcAuto(); connectWS(); updateUI();
-</script>
-</body>
-</html>
