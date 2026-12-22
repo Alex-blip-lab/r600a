@@ -3,57 +3,93 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Станция R600a</title>
+<title>Заправочная станция Pro</title>
 <style>
   :root {
-    --bg: #12151a; --card: #1c2128; --input: #262c36;
-    --accent: #00c853; --blue: #29b6f6; --orange: #ffa726;
-    --red: #ef5350; --purple: #ab47bc; --text: #f0f4f8; --muted: #8b949e;
+    --bg: #f3f5f8; --card: #ffffff; --input: #f8fafc; --border: #e2e8f0;
+    --accent: #16a34a; --accent-bg: #dcfce7;
+    --blue: #0284c7; --blue-bg: #e0f2fe;
+    --orange: #d97706; --red: #dc2626; --red-bg: #fee2e2;
+    --text: #1e293b; --muted: #64748b;
   }
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 400; }
+  body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
   .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 6px; }
-  .title { font-size: 16px; font-weight: 700; }
-  .badges { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
-  .badge { padding: 4px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; background: #2d1b1e; color: var(--red); }
-  .badge.online { background: #142e20; color: var(--accent); }
-  .top-btn { padding: 5px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; border: 1px solid var(--purple); background: #241829; color: #e1bee7; cursor: pointer; }
-  .top-btn.active { background: var(--purple); color: #fff; }
-  .top-btn.sound { border-color: var(--blue); background: #132433; color: #b3e5fc; }
-  .top-btn.sound.active { background: var(--blue); color: #000; }
-  .sim-panel { display: none; background: #1e1624; border: 1px solid var(--purple); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
-  .sim-panel.show { display: block; }
-  .sim-title { font-size: 12px; font-weight: 700; color: #ce93d8; text-transform: uppercase; margin-bottom: 8px; display: flex; justify-content: space-between; }
-  .sim-row { display: flex; flex-direction: column; margin-bottom: 8px; font-size: 12px; }
-  .sim-row input[type=range] { width: 100%; accent-color: var(--purple); margin-top: 4px; }
-  .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid #2d333b; }
-  .card-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .metric { background: var(--input); padding: 10px 8px; border-radius: 10px; text-align: center; }
-  .metric.wide { grid-column: span 2; display: flex; justify-content: space-around; align-items: center; background: #18202c; border: 1px solid #2b3a4f; }
-  .metric-val { font-size: 20px; font-weight: 800; margin: 2px 0; }
-  .metric-lbl { font-size: 10px; text-transform: uppercase; color: var(--muted); }
-  .metric-sub { font-size: 11px; color: var(--muted); }
-  .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #14171d; padding: 4px; border-radius: 12px; margin-bottom: 12px; border: 1px solid #2d333b; }
-  .mode-btn { padding: 10px; border-radius: 9px; border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 13px; cursor: pointer; }
-  .mode-btn.active { background: var(--blue); color: #000; }
+  .title { font-size: 17px; font-weight: 500; letter-spacing: -0.2px; }
+  .badges { display: flex; gap: 6px; align-items: center; }
+  .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; background: var(--red-bg); color: var(--red); }
+  .badge.online { background: var(--accent-bg); color: var(--accent); }
+  .top-btn { padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; border: 1px solid #bae6fd; background: var(--blue-bg); color: var(--blue); cursor: pointer; }
+  .top-btn.active { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+
+  .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
+  .card-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 10px; font-weight: 500; }
+
+  /* Выбор фреона + вес со стрелками */
+  .params-split { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; align-items: stretch; }
+  .gas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .gas-btn {
+    padding: 9px 2px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--input); color: var(--text); font-weight: 400; font-size: 13px;
+    cursor: pointer; text-align: center; transition: 0.12s;
+  }
+  .gas-btn.wide-gas { grid-column: span 3; }
+  .gas-btn.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); font-weight: 500; }
+
+  .mass-box {
+    background: var(--input); border-radius: 12px; padding: 8px;
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center; border: 1px solid var(--border);
+  }
+  .mass-box label { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  .mass-step-btn {
+    width: 100%; padding: 7px 0; border-radius: 8px; border: 1px solid var(--border);
+    background: #ffffff; color: var(--text); font-size: 15px; font-weight: 400; cursor: pointer; user-select: none;
+  }
+  .mass-step-btn:active { background: var(--blue); color: #ffffff; }
+  .mass-input {
+    width: 100%; background: transparent; border: none; color: var(--accent);
+    font-size: 24px; font-weight: 500; text-align: center; padding: 4px 0; outline: none;
+  }
+
+  /* Два квадратных блока телеметрии */
+  .sq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .sq-card {
+    background: var(--input); border-radius: 14px; padding: 12px 10px;
+    aspect-ratio: 1 / 0.92; display: flex; flex-direction: column;
+    justify-content: space-between; align-items: center; text-align: center;
+    border: 1px solid var(--border);
+  }
+  .sq-title { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 500; letter-spacing: 0.4px; }
+  .sq-main { font-size: 23px; font-weight: 500; line-height: 1.1; }
+  .sq-divider { width: 70%; height: 1px; background: var(--border); }
+  .sq-sub-val { font-size: 19px; font-weight: 500; }
+  .sq-hint { font-size: 10px; color: var(--muted); font-weight: 400; }
+
+  /* Плашка весов */
+  .weight-bar {
+    background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px;
+    padding: 10px; display: flex; justify-content: space-around; align-items: center; text-align: center;
+  }
+  .metric-lbl { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  .metric-val { font-size: 20px; font-weight: 500; margin: 2px 0; }
+
+  /* Режимы и кнопки */
+  .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #eef2f6; padding: 4px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
+  .mode-btn { padding: 10px; border-radius: 9px; border: none; background: transparent; color: var(--muted); font-weight: 500; font-size: 13px; cursor: pointer; }
+  .mode-btn.active { background: #ffffff; color: var(--blue); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
   .row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
   .field { flex: 1; }
-  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-  .field input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #30363d; background: var(--input); color: #fff; font-size: 16px; font-weight: 700; text-align: center; }
-  .manual-rec-box { background: linear-gradient(135deg, #16241c 0%, #161b22 100%); border: 1px solid var(--accent); border-radius: 12px; padding: 12px; margin-bottom: 12px; text-align: center; }
-  .manual-rec-title { font-size: 12px; color: #81c784; text-transform: uppercase; font-weight: 700; }
-  .manual-rec-val { font-size: 28px; font-weight: 900; color: var(--accent); margin: 4px 0; }
-  .manual-rec-sub { font-size: 12px; color: var(--muted); }
-  .calc-box { background: #161a20; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.6; border-left: 3px solid var(--blue); }
-  .calc-box span { float: right; font-weight: 700; }
-  .btn-main { width: 100%; padding: 16px; border-radius: 12px; border: none; background: var(--accent); color: #000; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 8px; text-transform: uppercase; }
-  .btn-main.blue { background: var(--blue); color: #000; }
-  .btn-main.stop { background: var(--red); color: #fff; }
-  .btn-sec { padding: 12px 6px; border-radius: 10px; border: 1px solid #30363d; background: var(--input); color: var(--text); font-weight: 600; font-size: 12px; cursor: pointer; flex: 1; }
-  .btn-sec.pshik { border-color: var(--orange); color: var(--orange); }
-  .status-panel { margin-top: 10px; padding: 10px; border-radius: 10px; background: #161a20; text-align: center; }
-  .phase-text { font-size: 14px; font-weight: 700; color: var(--blue); }
+  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 400; }
+  .field input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: var(--text); font-size: 15px; font-weight: 500; text-align: center; }
+  .calc-box { background: var(--input); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.6; border-left: 3px solid var(--blue); }
+  .calc-box span { float: right; font-weight: 500; }
+  .btn-main { width: 100%; padding: 15px; border-radius: 12px; border: none; background: var(--accent); color: #ffffff; font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 8px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .btn-main.blue { background: var(--blue); color: #ffffff; }
+  .btn-main.stop { background: var(--red); color: #ffffff; }
+  .btn-sec { padding: 11px 6px; border-radius: 10px; border: 1px solid var(--border); background: #ffffff; color: var(--text); font-weight: 400; font-size: 12px; cursor: pointer; flex: 1; }
+  .btn-sec.pshik { border-color: #fde68a; background: #fffbeb; color: var(--orange); font-weight: 500; }
+  .status-panel { margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--input); border: 1px solid var(--border); text-align: center; }
+  .phase-text { font-size: 14px; font-weight: 500; color: var(--blue); }
   .timer-text { font-size: 12px; color: var(--muted); margin-top: 4px; }
   .hidden { display: none !important; }
 </style>
@@ -61,111 +97,105 @@
 <body>
 
 <div class="header">
-  <div class="title">Станция R600a</div>
+  <div class="title">Станция заправки</div>
   <div class="badges">
-    <button id="soundBtn" class="top-btn sound active" onclick="toggleSound()">🔔 Звук</button>
-    <button id="simBtn" class="top-btn" onclick="toggleSim()">🛠 Симулятор</button>
+    <button id="soundBtn" class="top-btn active" onclick="toggleSound()">🔔 Звук</button>
     <div id="connBadge" class="badge">OFFLINE</div>
   </div>
 </div>
 
-<div id="simPanel" class="sim-panel">
-  <div class="sim-title">
-    <span>Виртуальный холодильник (Время ×60)</span>
-    <span style="cursor:pointer; text-decoration:underline;" onclick="resetSim()">Сброс стенда</span>
-  </div>
-  <div class="sim-row">
-    <div>Ручная корректировка T обратки: <b id="simPipeVal">+23.0 °C</b></div>
-    <input type="range" id="simPipeSlider" min="-25" max="25" step="0.5" value="23" oninput="manualSimAdjust()">
-  </div>
-  <div class="sim-row" style="margin-bottom:0;">
-    <div>Ручная корректировка давления LP: <b id="simPressVal">-0.42 бар</b></div>
-    <input type="range" id="simPressSlider" min="-0.70" max="1.50" step="0.02" value="-0.42" oninput="manualSimAdjust()">
-  </div>
-</div>
-
+<!-- 1. ПАРАМЕТРЫ ЗАПРАВКИ: ФРЕОН + ВЕС СО СТРЕЛКАМИ -->
 <div class="card">
-  <div class="card-title">1. Параметры заправки R600a</div>
-  <div class="row" style="margin-bottom:4px;">
-    <div class="field">
-      <label>Доза R600a по шильдику (г)</label>
-      <input type="number" id="inMass" value="45" oninput="recalc()">
+  <div class="card-title">1. Параметры заправки</div>
+  <div class="params-split">
+    <div class="gas-grid">
+      <button class="gas-btn active" onclick="selectGas('R600a', this)">R600a</button>
+      <button class="gas-btn" onclick="selectGas('R134a', this)">R134a</button>
+      <button class="gas-btn" onclick="selectGas('R12', this)">R12</button>
+      <button class="gas-btn" onclick="selectGas('R22', this)">R22</button>
+      <button class="gas-btn" onclick="selectGas('R404A', this)">R404A</button>
+      <button class="gas-btn" onclick="selectGas('R410A', this)">R410A</button>
+      <button class="gas-btn wide-gas" onclick="selectGas('R290', this)">R290 (Пропан)</button>
     </div>
-    <div class="field auto-only">
-      <label>Целевой ΔT (°C)</label>
-      <input type="number" id="inTargetSH" value="36.0" step="0.5">
-    </div>
-    <div class="field auto-only">
-      <label>Пауза протяга (мин)</label>
-      <input type="number" id="inSoakMin" value="10">
+
+    <div class="mass-box">
+      <label>Вес (г)</label>
+      <button class="mass-step-btn" onclick="stepMass(1)">▲</button>
+      <input type="number" id="inMass" class="mass-input" value="45" oninput="recalc()">
+      <button class="mass-step-btn" onclick="stepMass(-1)">▼</button>
     </div>
   </div>
 </div>
 
+<!-- 2. ДВА КВАДРАТНЫХ БЛОКА ТЕЛЕМЕТРИИ + ВЕСЫ -->
 <div class="card">
-  <div class="card-title">Телеметрия низкого контура и весов</div>
-  <div class="grid-2">
-    <div class="metric">
-      <div class="metric-lbl">Давление LP (всас)</div>
-      <div class="metric-val" id="valPress" style="color:var(--blue)">0.00 бар</div>
-      <div class="metric-sub" id="valPressAbs">Абс: 1.01 бар</div>
+  <div class="card-title">2. Показания контура (<span id="activeGasBadge" style="color:var(--accent)">R600a</span>)</div>
+  <div class="sq-grid">
+    <!-- Левый квадратный блок: Давление и Т кипения -->
+    <div class="sq-card">
+      <div class="sq-title">Давление LP</div>
+      <div class="sq-main" id="valPress" style="color:var(--blue)">0.00 бар</div>
+      <div class="sq-divider"></div>
+      <div class="sq-title">T кипения</div>
+      <div class="sq-sub-val" id="valBoil" style="color:#0891b2">-11.8 °C</div>
     </div>
-    <div class="metric">
-      <div class="metric-lbl">T кипения R600a</div>
-      <div class="metric-val" id="valBoil" style="color:#4dd0e1">-11.8 °C</div>
-      <div class="metric-sub">По кривой насыщения</div>
+
+    <!-- Правый квадратный блок: Т обратки и Дельта перегрева с цветом -->
+    <div class="sq-card" id="shCard">
+      <div class="sq-title">T обратки</div>
+      <div class="sq-main" id="valPipe">+23.0 °C</div>
+      <div class="sq-divider"></div>
+      <div class="sq-title">Перегрев ΔT</div>
+      <div class="sq-sub-val" id="valSH" style="color:var(--blue)">+34.8 °C</div>
+      <div class="sq-hint" id="shHint">Ожидание протяга</div>
     </div>
-    <div class="metric">
-      <div class="metric-lbl">Трубка обратки</div>
-      <div class="metric-val" id="valPipe">+23.0 °C</div>
-      <div class="metric-sub">Датчик на всасе</div>
+  </div>
+
+  <div class="weight-bar">
+    <div>
+      <div class="metric-lbl">Залито (<span id="dosedGasLbl">R600a</span>)</div>
+      <div class="metric-val" id="valDosed" style="color:var(--accent)">0.0 г</div>
     </div>
-    <div class="metric">
-      <div class="metric-lbl">Перегрев (протяг ΔT)</div>
-      <div class="metric-val" id="valSH" style="color:var(--blue)">+34.8 °C</div>
-      <div class="metric-sub" id="shHint">Норма: обратка +8…+15 °C</div>
-    </div>
-    <div class="metric wide">
-      <div>
-        <div class="metric-lbl">Залито R600a</div>
-        <div class="metric-val" id="valDosed" style="color:var(--accent)">0.0 г</div>
-      </div>
-      <div style="border-left:1px solid #2d3748; height:32px;"></div>
-      <div>
-        <div class="metric-lbl">Остаток в баллоне</div>
-        <div class="metric-val" id="valWeight" style="font-size:18px; color:var(--text)">450.0 г</div>
-      </div>
+    <div style="border-left:1px solid #bae6fd; height:32px;"></div>
+    <div>
+      <div class="metric-lbl">Остаток в баллоне</div>
+      <div class="metric-val" id="valWeight" style="font-size:18px; color:var(--text)">450.0 г</div>
     </div>
   </div>
 </div>
 
+<!-- 3. РЕЖИМ ЗАПРАВКИ -->
 <div class="card">
-  <div class="card-title">2. Режим заправки</div>
-  
+  <div class="card-title">3. Режим заправки</div>
   <div class="mode-switch">
-    <button id="btnModeAuto" class="mode-btn active" onclick="setWorkMode('AUTO')">🤖 Автомат (по протягу)</button>
+    <button id="btnModeAuto" class="mode-btn active" onclick="setWorkMode('AUTO')">🤖 Автомат</button>
     <button id="btnModeManual" class="mode-btn" onclick="setWorkMode('MANUAL')">🖐 Ручной режим</button>
   </div>
 
   <div id="autoBlock">
+    <div class="row">
+      <div class="field">
+        <label>Целевой ΔT (°C)</label>
+        <input type="number" id="inTargetSH" value="36.0" step="0.5">
+      </div>
+      <div class="field">
+        <label>Пауза протяга (мин)</label>
+        <input type="number" id="inSoakMin" value="10">
+      </div>
+    </div>
     <div class="calc-box">
       <div>Стартовая база (93%): <span id="outBaseAuto" style="color:var(--accent)">41.9 г</span></div>
-      <div>Полная доза по шильдику: <span id="outMaxAuto" style="color:var(--orange)">45.0 г</span></div>
+      <div>Полная доза по весу: <span id="outMaxAuto" style="color:var(--orange)">45.0 г</span></div>
     </div>
     <button id="btnStartStop" class="btn-main" onclick="toggleAutoProcess()">ЗАПУСТИТЬ АВТО-ЗАПРАВКУ</button>
   </div>
 
   <div id="manualBlock" class="hidden">
-    <div class="manual-rec-box">
-      <div class="manual-rec-title">Заданная доза R600a</div>
-      <div class="manual-rec-val" id="outBaseManual">45.0 г</div>
-      <div class="manual-rec-sub">Прямая заправка 100% по шильдику</div>
-    </div>
-    <button class="btn-main blue" onclick="startManualBaseFill()">ЗАЛИТЬ ДОЗУ (<span id="btnManualMass">45.0</span> г)</button>
+    <button class="btn-main blue" style="margin-top:0;" onclick="startManualBaseFill()">ЗАЛИТЬ ЗАДАННЫЙ ВЕС (<span id="btnManualMass">45.0</span> г)</button>
     <div class="row" style="margin-top:8px;">
       <button class="btn-sec pshik" onclick="manualPshik(0.5)">Пшик +0.5 г</button>
       <button class="btn-sec pshik" onclick="manualPshik(1.5)">Пшик +1.5 г</button>
-      <button class="btn-sec" style="border-color:var(--red); color:var(--red);" onclick="manualStop()">СТОП КЛАПАН</button>
+      <button class="btn-sec" style="border-color:#fecaca; background:#fef2f2; color:var(--red);" onclick="manualStop()">СТОП</button>
     </div>
   </div>
 
@@ -176,15 +206,33 @@
 
   <div class="status-panel">
     <div class="phase-text" id="phaseLabel">Готов к работе</div>
-    <div class="timer-text" id="timerLabel">Выберите режим и нажмите старт</div>
+    <div class="timer-text" id="timerLabel">Выберите фреон, вес и режим</div>
   </div>
 </div>
 <script>
-let workMode = "AUTO", targetMass = 45.0, baseDose = 41.9, maxDose = 45.0;
+const ANTOINE = {
+  "R600a": { A: 3.83744, B: 857.73,  C: 235.63 },
+  "R134a": { A: 4.10110, B: 909.65,  C: 237.80 },
+  "R12":   { A: 3.92450, B: 842.10,  C: 243.50 },
+  "R22":   { A: 4.08250, B: 834.80,  C: 248.20 },
+  "R404A": { A: 4.14800, B: 822.50,  C: 251.40 },
+  "R410A": { A: 4.21500, B: 818.40,  C: 254.10 },
+  "R290":  { A: 3.98290, B: 819.30,  C: 248.60 }
+};
+
+let selectedGas = "R600a", workMode = "AUTO";
+let targetMass = 45.0, baseDose = 41.9, maxDose = 45.0;
 let state = { weight: 450.0, dosed: 0.0, pressure: 0.00, tempPipe: 23.0 };
 let auto = { running: false, phase: "IDLE", soakEndTime: 0, trimCount: 0, loopId: null };
-let manualTarget = 0, soundEnabled = true, audioCtx = null;
-let simMode = false, simTickId = null, simTargetDose = 0, ws = null;
+let manualTarget = 0, soundEnabled = true, audioCtx = null, ws = null;
+
+function calcBoilTemp(gas, barGauge) {
+  const pAbs = barGauge + 1.01325;
+  if (pAbs <= 0.12) return -55.0;
+  const k = ANTOINE[gas] || ANTOINE["R600a"];
+  const t = (k.B / (k.A - Math.log10(pAbs))) - k.C;
+  return +t.toFixed(1);
+}
 
 function unlockAudio() {
   try {
@@ -225,24 +273,46 @@ function toggleSound() {
   if (soundEnabled) notifySound('OK');
 }
 
+function selectGas(gas, btnEl) {
+  if (auto.running) return alert("Сначала остановите текущий процесс!");
+  selectedGas = gas;
+  document.querySelectorAll('.gas-btn').forEach(b => b.classList.remove('active'));
+  btnEl.classList.add('active');
+  document.getElementById('activeGasBadge').innerText = gas;
+  document.getElementById('dosedGasLbl').innerText = gas;
+  sendCmd({ cmd: "set_gas", gas: gas });
+  updateUI();
+}
+
+function stepMass(delta) {
+  const inp = document.getElementById('inMass');
+  const cur = parseFloat(inp.value) || 0;
+  inp.value = Math.max(0, +(cur + delta).toFixed(1));
+  recalc();
+}
+
+function recalc() {
+  targetMass = parseFloat(document.getElementById('inMass').value) || 0;
+  baseDose = +(targetMass * 0.93).toFixed(1);
+  maxDose  = +targetMass.toFixed(1);
+  document.getElementById('outBaseAuto').innerText = baseDose.toFixed(1) + " г";
+  document.getElementById('outMaxAuto').innerText  = maxDose.toFixed(1) + " г";
+  document.getElementById('btnManualMass').innerText = maxDose.toFixed(1);
+}
 function connectWS() {
-  if (simMode) return;
   const host = window.location.hostname || "192.168.4.1";
   try {
     ws = new WebSocket(`ws://${host}:81/`);
     ws.onopen = () => {
-      if (simMode) return;
       document.getElementById('connBadge').innerText = "ESP32 ONLINE";
       document.getElementById('connBadge').classList.add('online');
     };
     ws.onclose = () => {
-      if (simMode) return;
       document.getElementById('connBadge').innerText = "OFFLINE";
       document.getElementById('connBadge').classList.remove('online');
       setTimeout(connectWS, 3000);
     };
     ws.onmessage = (e) => {
-      if (simMode) return;
       const d = JSON.parse(e.data);
       if (d.weight !== undefined) state.weight = d.weight;
       if (d.dosed !== undefined) state.dosed = d.dosed;
@@ -253,6 +323,12 @@ function connectWS() {
   } catch (err) {}
 }
 
+function sendCmd(obj) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify(obj));
+  }
+}
+
 function setWorkMode(mode) {
   if (auto.running) return alert("Сначала остановите текущий процесс!");
   workMode = mode;
@@ -260,40 +336,61 @@ function setWorkMode(mode) {
   document.getElementById('btnModeManual').classList.toggle('active', mode === 'MANUAL');
   document.getElementById('autoBlock').classList.toggle('hidden', mode !== 'AUTO');
   document.getElementById('manualBlock').classList.toggle('hidden', mode !== 'MANUAL');
-  document.querySelectorAll('.auto-only').forEach(el => el.classList.toggle('hidden', mode !== 'AUTO'));
   document.getElementById('phaseLabel').innerText = mode === 'AUTO' ? "Готов к авто-заправке" : "Готов к ручной заправке";
   document.getElementById('timerLabel').innerText = mode === 'AUTO'
-    ? "Автомат зальет 93% базы и доведет до 100% по протягу"
-    : "Залейте дозу по шильдику и при необходимости поправьте пшиками";
+    ? "Автомат зальет 93% и доведет до 100% по протягу"
+    : "Залейте заданный вес и при необходимости поправьте пшиками";
 }
 
-function recalc() {
-  targetMass = parseFloat(document.getElementById('inMass').value) || 0;
-  baseDose = +(targetMass * 0.93).toFixed(1);
-  maxDose  = +targetMass.toFixed(1);
+function updateUI() {
+  const tBoil = calcBoilTemp(selectedGas, state.pressure);
+  const sh = +(state.tempPipe - tBoil).toFixed(1);
 
-  document.getElementById('outBaseAuto').innerText = baseDose.toFixed(1) + " г";
-  document.getElementById('outMaxAuto').innerText  = maxDose.toFixed(1) + " г";
-  document.getElementById('outBaseManual').innerText = maxDose.toFixed(1) + " г";
-  document.getElementById('btnManualMass').innerText = maxDose.toFixed(1);
+  document.getElementById('valPress').innerText = `${state.pressure > 0 ? '+' : ''}${state.pressure.toFixed(2)} бар`;
+  document.getElementById('valBoil').innerText  = `${tBoil > 0 ? '+' : ''}${tBoil.toFixed(1)} °C`;
+  document.getElementById('valPipe').innerText  = `${state.tempPipe > 0 ? '+' : ''}${state.tempPipe.toFixed(1)} °C`;
+  document.getElementById('valDosed').innerText = state.dosed.toFixed(1) + " г";
+  document.getElementById('valWeight').innerText = state.weight.toFixed(1) + " г";
+
+  const shEl = document.getElementById('valSH');
+  const hintEl = document.getElementById('shHint');
+  const cardEl = document.getElementById('shCard');
+  shEl.innerText = `${sh > 0 ? '+' : ''}${sh} °C`;
+
+  // Изменяемый цвет дельты перегрева и рамки/фона правого квадратного блока в светлой теме
+  if (state.tempPipe <= 2.0 || sh < 15.0) {
+    shEl.style.color = "var(--red)";
+    cardEl.style.borderColor = "#fca5a5";
+    cardEl.style.background = "#fef2f2";
+    hintEl.innerText = "Риск обмерзания хвоста!";
+  } else if (sh <= 39.0) {
+    shEl.style.color = "var(--accent)";
+    cardEl.style.borderColor = "#86efac";
+    cardEl.style.background = "#f0fdf4";
+    hintEl.innerText = "Идеальный протяг";
+  } else {
+    shEl.style.color = "var(--blue)";
+    cardEl.style.borderColor = "var(--border)";
+    cardEl.style.background = "var(--input)";
+    hintEl.innerText = "Идет протяг / недозаправка";
+  }
 }
 
 function startManualBaseFill() {
-  if (maxDose <= 0) return alert("Введите дозу R600a с шильдика!");
+  if (maxDose <= 0) return alert("Введите вес заправки!");
   unlockAudio();
-  if (simMode && state.dosed >= maxDose) state.dosed = 0;
   manualTarget = maxDose;
-  sendCmd({ cmd: "CHARGE_MASS", target_g: maxDose });
-  document.getElementById('phaseLabel').innerText = `Ручной залив: ${maxDose.toFixed(1)} г`;
-  document.getElementById('timerLabel').innerText = "Идет подача фреона R600a...";
+  sendCmd({ cmd: "CHARGE_MASS", gas: selectedGas, target_g: maxDose });
+  document.getElementById('phaseLabel').innerText = `Ручной залив ${selectedGas}: ${maxDose.toFixed(1)} г`;
+  document.getElementById('timerLabel').innerText = "Идет подача фреона...";
 }
 
 function checkManualFinish() {
   if (manualTarget > 0 && state.dosed >= (manualTarget - 0.1)) {
     manualTarget = 0;
     notifySound('OK');
-    document.getElementById('phaseLabel').innerText = `Доза (${state.dosed.toFixed(1)} г) залита!`;
-    document.getElementById('timerLabel').innerText = "Проверьте протяг обратки (+8…+15 °C)";
+    document.getElementById('phaseLabel').innerText = `Доза ${selectedGas} (${state.dosed.toFixed(1)} г) залита!`;
+    document.getElementById('timerLabel').innerText = "Проверьте протяг и перегрев ΔT";
   }
 }
 
@@ -301,7 +398,7 @@ function manualPshik(g) {
   unlockAudio();
   sendCmd({ cmd: "pshik", g: g });
   document.getElementById('phaseLabel').innerText = `Ручной пшик +${g} г`;
-  document.getElementById('timerLabel').innerText = "Следите за температурой обратки и давлением LP";
+  document.getElementById('timerLabel').innerText = "Следите за давлением LP и перегревом ΔT";
 }
 
 function manualStop() {
@@ -310,126 +407,17 @@ function manualStop() {
   document.getElementById('phaseLabel').innerText = "Клапан закрыт";
   document.getElementById('timerLabel').innerText = `Текущая доза: ${state.dosed.toFixed(1)} г`;
 }
-function toggleSim() {
-  unlockAudio();
-  simMode = !simMode;
-  const btn = document.getElementById('simBtn');
-  const panel = document.getElementById('simPanel');
-  const badge = document.getElementById('connBadge');
-  if (simMode) {
-    btn.innerText = "🛠 Симулятор: ВКЛ"; btn.classList.add('active'); panel.classList.add('show');
-    badge.innerText = "SIMULATOR"; badge.classList.add('online');
-    resetSim(); simTickId = setInterval(runSimPhysics, 250);
-  } else {
-    btn.innerText = "🛠 Симулятор"; btn.classList.remove('active'); panel.classList.remove('show');
-    badge.innerText = "OFFLINE"; badge.classList.remove('online');
-    clearInterval(simTickId); connectWS();
-  }
-}
-
-function resetSim() {
-  if (auto.running) stopAutoProcess("Сброс симулятора", false);
-  state = { weight: 450.0, dosed: 0.0, pressure: -0.42, tempPipe: 23.0 };
-  simTargetDose = 0; manualTarget = 0;
-  document.getElementById('simPipeSlider').value = 23.0;
-  document.getElementById('simPressSlider').value = -0.42;
-  syncSimLabels(); updateUI();
-}
-
-function manualSimAdjust() {
-  state.tempPipe = parseFloat(document.getElementById('simPipeSlider').value);
-  state.pressure = parseFloat(document.getElementById('simPressSlider').value);
-  syncSimLabels(); updateUI();
-}
-
-function syncSimLabels() {
-  document.getElementById('simPipeVal').innerText = `${state.tempPipe > 0 ? '+' : ''}${state.tempPipe.toFixed(1)} °C`;
-  document.getElementById('simPressVal').innerText = `${state.pressure.toFixed(2)} бар`;
-}
-
-function runSimPhysics() {
-  if (!simMode) return;
-  if (state.dosed < simTargetDose) {
-    const step = Math.min(1.5, +(simTargetDose - state.dosed).toFixed(1));
-    state.dosed = +(state.dosed + step).toFixed(1);
-    state.weight = +(state.weight - step).toFixed(1);
-    state.pressure = Math.min(0.10, +(state.pressure + 0.015).toFixed(2));
-  } else if (state.dosed > 0) {
-    const fillRatio = state.dosed / (maxDose || 45.0);
-    const targetP = -0.55 + fillRatio * 0.12 + Math.max(0, fillRatio - 1.0) * 0.85;
-    state.pressure = +(state.pressure + (targetP - state.pressure) * 0.12).toFixed(2);
-  }
-  if (state.dosed > 3) {
-    const fillRatio = state.dosed / (maxDose || 45.0);
-    const tBoil = calcBoilR600a(state.pressure);
-    const eqTemp = tBoil + 36.0 + (1.0 - fillRatio) * 55.0;
-    state.tempPipe = +(state.tempPipe + (eqTemp - state.tempPipe) * 0.12).toFixed(1);
-  }
-  document.getElementById('simPipeSlider').value = state.tempPipe;
-  document.getElementById('simPressSlider').value = state.pressure;
-  checkManualFinish();
-  syncSimLabels(); updateUI();
-}
-
-function sendCmd(obj) {
-  if (simMode) {
-    if (obj.cmd === "tare") { state.dosed = 0.0; simTargetDose = 0.0; manualTarget = 0; }
-    if (obj.cmd === "zero_press") state.pressure = 0.00;
-    if (obj.cmd === "pshik") simTargetDose = +(state.dosed + obj.g).toFixed(1);
-    if (obj.cmd === "CHARGE_MASS" || obj.cmd === "AUTO_START") simTargetDose = obj.target_g || obj.base_g;
-    if (obj.cmd === "STOP") simTargetDose = state.dosed;
-    updateUI(); return;
-  }
-  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj));
-}
-
-function calcBoilR600a(bar) {
-  const pAbs = bar + 1.01325;
-  if (pAbs <= 0.12) return -52.0;
-  const A = 3.83744;
-  const B = 857.73;
-  const C = 235.63;
-  const t = (B / (A - Math.log10(pAbs))) - C;
-  return +t.toFixed(1);
-}
-
-function updateUI() {
-  const pAbs = +(state.pressure + 1.013).toFixed(2);
-  const tBoil = calcBoilR600a(state.pressure);
-  const sh = +(state.tempPipe - tBoil).toFixed(1);
-
-  document.getElementById('valPress').innerText = `${state.pressure > 0 ? '+' : ''}${state.pressure.toFixed(2)} бар`;
-  document.getElementById('valPressAbs').innerText = `Абс: ${pAbs.toFixed(2)} бар`;
-  document.getElementById('valBoil').innerText = `${tBoil > 0 ? '+' : ''}${tBoil.toFixed(1)} °C`;
-  document.getElementById('valPipe').innerText = `${state.tempPipe > 0 ? '+' : ''}${state.tempPipe.toFixed(1)} °C`;
-  document.getElementById('valDosed').innerText = state.dosed.toFixed(1) + " г";
-  document.getElementById('valWeight').innerText = state.weight.toFixed(1) + " г";
-
-  const shEl = document.getElementById('valSH'), hintEl = document.getElementById('shHint');
-  shEl.innerText = `${sh > 0 ? '+' : ''}${sh} °C`;
-  if (state.tempPipe <= 2.0 || sh < 26.0) {
-    shEl.style.color = "var(--red)";
-    hintEl.innerText = "ВНИМАНИЕ: Обмерзание хвоста!";
-  } else if (sh <= 39.0) {
-    shEl.style.color = "var(--accent)";
-    hintEl.innerText = "Норма (обратка +8…+15 °C)";
-  } else {
-    shEl.style.color = "var(--blue)";
-    hintEl.innerText = "Идет протяг / недозаправка";
-  }
-}
 
 function toggleAutoProcess() { auto.running ? stopAutoProcess("Остановлено пользователем", false) : startAutoProcess(); }
 
 function startAutoProcess() {
-  if (maxDose <= 0) return alert("Введите дозу R600a с шильдика!");
+  if (maxDose <= 0) return alert("Введите вес заправки!");
   unlockAudio();
-  if (simMode && state.dosed >= baseDose) state.dosed = 0;
   auto = { running: true, phase: "BASE_FILL", soakEndTime: 0, trimCount: 0, loopId: setInterval(runAutoStateMachine, 500) };
   const btn = document.getElementById('btnStartStop');
   btn.innerText = "ЭКСТРЕННЫЙ СТОП"; btn.classList.add('stop');
   sendCmd({
-    cmd: "AUTO_START", base_g: baseDose, max_g: maxDose,
+    cmd: "AUTO_START", gas: selectedGas, base_g: baseDose, max_g: maxDose,
     target_sh: parseFloat(document.getElementById('inTargetSH').value) || 36.0,
     soak_min: parseInt(document.getElementById('inSoakMin').value) || 10
   });
@@ -440,7 +428,7 @@ function stopAutoProcess(reason, soundType) {
   const btn = document.getElementById('btnStartStop');
   btn.innerText = "ЗАПУСТИТЬ АВТО-ЗАПРАВКУ"; btn.classList.remove('stop');
   document.getElementById('phaseLabel').innerText = reason;
-  document.getElementById('timerLabel').innerText = `Итого залито: ${state.dosed.toFixed(1)} г R600a`;
+  document.getElementById('timerLabel').innerText = `Итого залито: ${state.dosed.toFixed(1)} г ${selectedGas}`;
   if (soundType) notifySound(soundType);
 }
 
@@ -448,10 +436,9 @@ function runAutoStateMachine() {
   if (!auto.running) return;
   const targetSH = parseFloat(document.getElementById('inTargetSH').value) || 36.0;
   const soakMin = parseInt(document.getElementById('inSoakMin').value) || 10;
-  const scale = simMode ? 60 : 1;
-  const sh = +(state.tempPipe - calcBoilR600a(state.pressure)).toFixed(1);
+  const sh = +(state.tempPipe - calcBoilTemp(selectedGas, state.pressure)).toFixed(1);
 
-  if (auto.phase !== "BASE_FILL" && (state.tempPipe <= 2.0 || sh < 26.0)) {
+  if (auto.phase !== "BASE_FILL" && (state.tempPipe <= 2.0 || sh < 15.0)) {
     return stopAutoProcess(`СТОП: Риск обмерзания хвоста (T обр = ${state.tempPipe} °C)`, 'WARN');
   }
   if (state.dosed >= maxDose && auto.phase !== "BASE_FILL") {
@@ -461,20 +448,20 @@ function runAutoStateMachine() {
   if (auto.phase === "BASE_FILL") {
     document.getElementById('phaseLabel').innerText = `Фаза 1: Залив базы (${state.dosed.toFixed(1)} / ${baseDose} г)`;
     document.getElementById('timerLabel').innerText = "Клапан дозирует...";
-    if (state.dosed >= (baseDose - 0.1)) { auto.phase = "SOAKING"; auto.soakEndTime = Date.now() + (soakMin * 60000) / scale; }
+    if (state.dosed >= (baseDose - 0.1)) { auto.phase = "SOAKING"; auto.soakEndTime = Date.now() + soakMin * 60000; }
   } else if (auto.phase === "SOAKING") {
     const left = auto.soakEndTime - Date.now();
     if (left > 0) {
-      const sec = Math.ceil((left * scale) / 1000);
-      document.getElementById('phaseLabel').innerText = `Фаза 2: Протяг (Обратка: ${state.tempPipe} °C, ΔT: ${sh} °C)`;
+      const sec = Math.ceil(left / 1000);
+      document.getElementById('phaseLabel').innerText = `Фаза 2: Протяг (ΔT: ${sh} °C)`;
       document.getElementById('timerLabel').innerText = `До анализа: ${Math.floor(sec/60)} мин ${sec%60} сек`;
     } else if (sh <= (targetSH + 1.5)) {
-      stopAutoProcess(`УСПЕШНО ЗАПРАВЛЕНО! (Обратка ${state.tempPipe} °C)`, 'OK');
+      stopAutoProcess(`УСПЕШНО ЗАПРАВЛЕНО! (ΔT = ${sh} °C)`, 'OK');
     } else {
       auto.trimCount++;
       const stepG = Math.min(0.8, +(maxDose - state.dosed).toFixed(1));
       sendCmd({ cmd: "pshik", g: stepG });
-      auto.soakEndTime = Date.now() + (360000) / scale;
+      auto.soakEndTime = Date.now() + 360000;
       document.getElementById('phaseLabel').innerText = `Фаза 3: Авто-пшик #${auto.trimCount} (+${stepG} г)`;
     }
   }
