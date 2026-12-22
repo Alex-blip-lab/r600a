@@ -52,9 +52,10 @@
     position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 50;
     background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
     padding: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.12);
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
   }
   .gas-opt { padding: 11px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--input); color: var(--text); font-size: 13px; cursor: pointer; text-align: center; }
+  .gas-opt.wide { grid-column: span 3; }
   .gas-opt.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); font-weight: 500; }
   .mass-row-box {
     width: 100%; background: var(--input); border-radius: 12px; padding: 8px 10px;
@@ -75,8 +76,8 @@
   .btn-progress-fill { position: absolute; top: 0; left: 0; bottom: 0; width: 0%; background: var(--accent); transition: width 0.25s ease-out; z-index: 1; }
   .btn-progress-label { position: relative; z-index: 2; }
 
-  .plate-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-  .plate-btn { padding: 10px 4px; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: var(--text); font-size: 13px; cursor: pointer; text-align: center; }
+  .plate-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .plate-btn { padding: 11px 6px; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: var(--text); font-size: 13px; cursor: pointer; text-align: center; }
   .plate-btn small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
   .plate-btn.active { border-color: var(--blue); background: var(--blue-bg); color: var(--blue); font-weight: 500; }
   .plate-btn.active small { color: var(--blue); }
@@ -94,17 +95,20 @@
   .sq-sub-val { font-size: 19px; font-weight: 500; }
   .sq-hint { font-size: 10px; color: var(--muted); }
 
-  .bottom-split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; }
-  .sub-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .bottom-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+  .sub-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 10px; min-height: 68px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
   .metric-lbl { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 500; }
   .metric-val { font-size: 20px; font-weight: 500; margin: 2px 0; }
   .tank-bar-bg { width: 100%; height: 7px; background: #dbeafe; border-radius: 99px; overflow: hidden; margin-top: 6px; }
   .tank-bar-fill { height: 100%; width: 75%; background: var(--blue); border-radius: 99px; transition: width 0.3s, background 0.3s; }
 
   .row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+  .equal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
   .field { flex: 1; }
   .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
   .field input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: var(--text); font-size: 15px; font-weight: 500; text-align: center; }
+  .equal-box { width: 100%; height: 42px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: var(--text); font-size: 14px; font-weight: 500; text-align: center; }
+  .equal-btn { width: 100%; height: 42px; padding: 0 8px; border-radius: 10px; border: 1px solid #fde68a; background: #fffbeb; color: var(--orange); font-size: 13px; font-weight: 500; cursor: pointer; }
   .calc-box { background: var(--input); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.7; border-left: 3px solid var(--blue); margin-bottom: 10px; }
   .calc-box span { float: right; font-weight: 500; }
   .btn-main { width: 100%; padding: 15px 10px; border-radius: 12px; border: none; background: var(--accent); color: #ffffff; font-size: 15px; font-weight: 500; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -163,11 +167,12 @@
         </button>
         <div id="gasDropdown" class="gas-dropdown hidden">
           <button class="gas-opt active" onclick="pickGas('R600a', this)">R600a</button>
-          <button class="gas-opt" onclick="pickGas('R134a / R22', this)">R134a / R22</button>
+          <button class="gas-opt" onclick="pickGas('R134a', this)">R134a</button>
+          <button class="gas-opt" onclick="pickGas('R22', this)">R22</button>
           <button class="gas-opt" onclick="pickGas('R12', this)">R12</button>
           <button class="gas-opt" onclick="pickGas('R404A', this)">R404A</button>
           <button class="gas-opt" onclick="pickGas('R410A', this)">R410A</button>
-          <button class="gas-opt" onclick="pickGas('R290', this)">R290 (Пропан)</button>
+          <button class="gas-opt wide" onclick="pickGas('R290', this)">R290 (Пропан)</button>
         </div>
       </div>
 
@@ -222,7 +227,7 @@
 
       <div class="sub-box">
         <div class="metric-lbl">Остаток в баллоне</div>
-        <div class="metric-val" id="valWeight" style="font-size:19px; color:var(--text)">450.0 г</div>
+        <div class="metric-val" id="valWeight" style="color:var(--text)">450.0 г</div>
         <div class="tank-bar-bg">
           <div id="tankBarFill" class="tank-bar-fill"></div>
         </div>
@@ -236,25 +241,26 @@
 <div id="autoView" class="hidden">
   <div class="card" style="border-color:#7dd3fc;">
     <div class="card-title">Заправка по шильдику</div>
-    <div class="srv-note">Станция заправляет <b>R600a</b>. Если на шильдике указан другой газ, доза R600a рассчитывается автоматически.</div>
+    <div class="srv-note">Станция заправляет <b>R600a</b> вместо указанного на шильдике газа. Доза R600a рассчитывается автоматически.</div>
 
     <div class="plate-grid">
-      <button class="plate-btn active" onclick="pickPlateGas('R600a', this)">R600a<small>100%</small></button>
-      <button class="plate-btn" onclick="pickPlateGas('R134a / R22', this)">R134a / R22<small>× 42%</small></button>
+      <button class="plate-btn active" onclick="pickPlateGas('R134a / R22', this)">R134a / R22<small>× 42%</small></button>
       <button class="plate-btn" onclick="pickPlateGas('R12', this)">R12<small>× 40%</small></button>
     </div>
 
-    <div class="row">
-      <div class="field">
-        <label id="plateMassLbl">Вес R600a по шильдику (г)</label>
-        <input type="number" id="inPlateMass" value="45" oninput="recalcAuto()">
+    <div class="mass-row-box" style="margin-bottom:10px;">
+      <button class="mass-step-btn" onclick="stepPlateMass(-1)">▼</button>
+      <div class="mass-center">
+        <label id="plateMassLbl">Вес R134a / R22 по шильдику (г)</label>
+        <input type="number" id="inPlateMass" class="mass-input" value="100" oninput="recalcAuto()">
       </div>
+      <button class="mass-step-btn" onclick="stepPlateMass(1)">▲</button>
     </div>
 
     <div class="calc-box">
-      <div>Расчётная норма R600a: <span id="outCalcNorm" style="color:var(--text)">45.0 г</span></div>
-      <div>Стартовый залив (93%): <span id="outBaseAuto" style="color:var(--accent)">41.9 г</span></div>
-      <div>Макс. потолок подгонки: <span id="outMaxAuto" style="color:var(--orange)">47.3 г</span></div>
+      <div>Расчётная норма R600a: <span id="outCalcNorm" style="color:var(--text)">42.0 г</span></div>
+      <div>Стартовый залив (93%): <span id="outBaseAuto" style="color:var(--accent)">39.1 г</span></div>
+      <div>Макс. потолок подгонки: <span id="outMaxAuto" style="color:var(--orange)">44.1 г</span></div>
     </div>
 
     <button id="btnStartAuto" class="btn-main blue" onclick="startAutoProcess()">ЗАПУСТИТЬ ЗАПРАВКУ ПО ШИЛЬДИКУ</button>
@@ -312,11 +318,9 @@
   <div class="card">
     <div class="card-title">Датчик давления LP</div>
     <div class="srv-note">Откройте коллектор в атмосферу (0.00 бар) и нажмите «Обнулить датчик».</div>
-    <div class="row" style="margin-bottom:0;">
-      <div class="field" style="flex:0.8;">
-        <input type="text" id="srvPressLive" value="0.00 бар" readonly>
-      </div>
-      <button class="btn-sec pshik" style="flex:1.2; padding:11px;" onclick="zeroPressConfirm()">Обнулить датчик</button>
+    <div class="equal-grid">
+      <input type="text" id="srvPressLive" class="equal-box" value="0.00 бар" readonly>
+      <button class="equal-btn" onclick="zeroPressConfirm()">Обнулить датчик</button>
     </div>
   </div>
 
@@ -352,20 +356,21 @@
 </div>
 <script>
 const BLE_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
-const BLE_RX_CHAR_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e"; // Запись команд в ESP32
-const BLE_TX_CHAR_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"; // Приём телеметрии от ESP32
+const BLE_RX_CHAR_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+const BLE_TX_CHAR_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
 
 const ANTOINE = {
-  "R600a":       { A: 3.83744, B: 857.73,  C: 235.63 },
-  "R134a / R22": { A: 4.10110, B: 909.65,  C: 237.80 },
-  "R12":         { A: 3.92450, B: 842.10,  C: 243.50 },
-  "R404A":       { A: 4.14800, B: 822.50,  C: 251.40 },
-  "R410A":       { A: 4.21500, B: 818.40,  C: 254.10 },
-  "R290":        { A: 3.98290, B: 819.30,  C: 248.60 }
+  "R600a": { A: 3.83744, B: 857.73,  C: 235.63 },
+  "R134a": { A: 4.10110, B: 909.65,  C: 237.80 },
+  "R22":   { A: 4.08250, B: 834.80,  C: 248.20 },
+  "R12":   { A: 3.92450, B: 842.10,  C: 243.50 },
+  "R404A": { A: 4.14800, B: 822.50,  C: 251.40 },
+  "R410A": { A: 4.21500, B: 818.40,  C: 254.10 },
+  "R290":  { A: 3.98290, B: 819.30,  C: 248.60 }
 };
 
-let selectedGas = "R600a", plateGas = "R600a", currentView = "MAIN";
-let manualMass = 45.0, calcNorm600 = 45.0, baseDose = 41.9, maxDose = 47.3;
+let selectedGas = "R600a", plateGas = "R134a / R22", currentView = "MAIN";
+let manualMass = 45.0, calcNorm600 = 42.0, baseDose = 39.1, maxDose = 44.1;
 let bottleTare = parseFloat(localStorage.getItem('station_bottle_tare')) || 0;
 let maxNetGasSeen = parseFloat(localStorage.getItem('station_max_net_gas')) || 450.0;
 let state = { weight: 450.0, dosed: 0.0, pressure: 0.00, tempPipe: null, batPct: null };
@@ -483,11 +488,6 @@ function toggleServiceView() {
   switchView(currentView === 'SERVICE' ? 'MAIN' : 'SERVICE');
 }
 function openAutoView() {
-  selectedGas = "R600a";
-  document.getElementById('selectedGasText').innerText = "R600a";
-  document.getElementById('activeGasBadge').innerText = "R600a";
-  document.getElementById('dosedGasLbl').innerText = "R600a";
-  sendCmd({ cmd: "set_gas", gas: "R600a" });
   recalcAuto();
   updateUI();
   switchView('AUTO');
@@ -495,6 +495,11 @@ function openAutoView() {
 
 function closeAutoView() {
   if (auto.running && !confirm("Заправка ещё идёт. Выйти на главный экран (процесс продолжится в фоне)?")) return;
+  document.getElementById('selectedGasText').innerText = selectedGas;
+  document.getElementById('activeGasBadge').innerText = selectedGas;
+  document.getElementById('dosedGasLbl').innerText = selectedGas;
+  sendCmd({ cmd: "set_gas", gas: selectedGas });
+  updateUI();
   switchView('MAIN');
 }
 
@@ -536,6 +541,14 @@ function stepMass(delta) {
   recalc();
 }
 
+function stepPlateMass(delta) {
+  if (auto.running) return alert("Сначала остановите автозаправку!");
+  const inp = document.getElementById('inPlateMass');
+  const cur = parseFloat(inp.value) || 0;
+  inp.value = Math.max(0, +(cur + delta).toFixed(1));
+  recalcAuto();
+}
+
 function recalc() {
   manualMass = parseFloat(document.getElementById('inMass').value) || 0;
   document.getElementById('btnManualMass').innerText = manualMass.toFixed(1);
@@ -552,9 +565,7 @@ function pickPlateGas(gas, btnEl) {
 
 function recalcAuto() {
   const plateMass = parseFloat(document.getElementById('inPlateMass').value) || 0;
-  let coeff = 1.00;
-  if (plateGas === "R134a / R22") coeff = 0.42;
-  else if (plateGas === "R12") coeff = 0.40;
+  const coeff = (plateGas === "R12") ? 0.40 : 0.42;
 
   calcNorm600 = +(plateMass * coeff).toFixed(1);
   baseDose    = +(calcNorm600 * 0.93).toFixed(1);
