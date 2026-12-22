@@ -360,15 +360,14 @@ const BLE_RX_CHAR_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
 const BLE_TX_CHAR_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
 
 const ANTOINE = {
-  "R600a": { A: 3.83744, B: 857.73,  C: 235.63 },
-  "R134a": { A: 4.10110, B: 909.65,  C: 237.80 },
-  "R22":   { A: 4.08250, B: 834.80,  C: 248.20 },
-  "R12":   { A: 3.92450, B: 842.10,  C: 243.50 },
-  "R404A": { A: 4.14800, B: 822.50,  C: 251.40 },
-  "R410A": { A: 4.21500, B: 818.40,  C: 254.10 },
-  "R290":  { A: 3.98290, B: 819.30,  C: 248.60 }
+  "R600a": { A: 3.92670, B: 884.15,  C: 239.43 },
+  "R134a": { A: 4.18560, B: 929.40,  C: 248.45 },
+  "R22":   { A: 4.08840, B: 842.60,  C: 247.35 },
+  "R12":   { A: 3.95220, B: 853.10,  C: 244.15 },
+  "R404A": { A: 4.16580, B: 841.90,  C: 248.75 },
+  "R410A": { A: 4.24210, B: 840.20,  C: 249.65 },
+  "R290":  { A: 3.98850, B: 822.10,  C: 248.75 }
 };
-
 let selectedGas = "R600a", plateGas = "R134a / R22", currentView = "MAIN";
 let manualMass = 45.0, calcNorm600 = 42.0, baseDose = 39.1, maxDose = 44.1;
 let bottleTare = parseFloat(localStorage.getItem('station_bottle_tare')) || 0;
