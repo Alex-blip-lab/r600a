@@ -27,50 +27,52 @@
   .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
   .card-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 10px; font-weight: 500; }
 
-  /* Переключатель режимов: Ручной слева (с акцентом), Автомат справа */
+  /* Переключатель режимов */
   .mode-switch { display: grid; grid-template-columns: 1.25fr 0.85fr; gap: 6px; background: #eef2f6; padding: 4px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
   .mode-btn { padding: 10px 8px; border-radius: 9px; border: none; background: transparent; color: var(--muted); font-weight: 500; font-size: 13px; cursor: pointer; transition: 0.15s; }
   .mode-btn.manual-tab.active { background: #ffffff; color: var(--accent); border: 1px solid #86efac; box-shadow: 0 2px 5px rgba(22,163,74,0.12); font-size: 14px; }
   .mode-btn.auto-tab.active { background: #ffffff; color: var(--blue); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
 
-  /* Одна кнопка выбора фреона + вес со стрелками */
-  .params-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; margin-bottom: 12px; }
-  .gas-selector-wrap { position: relative; display: flex; flex-direction: column; }
+  /* Вертикальная колонка: Хладагент -> Вес -> Залить */
+  .params-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+  .gas-selector-wrap { position: relative; width: 100%; }
   .gas-main-btn {
-    flex: 1; background: var(--accent-bg); border: 1px solid #86efac; border-radius: 12px;
-    padding: 12px 10px; display: flex; flex-direction: column; justify-content: center; align-items: center;
-    cursor: pointer; text-align: center; transition: 0.12s;
+    width: 100%; background: var(--accent-bg); border: 1px solid #86efac; border-radius: 12px;
+    padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; transition: 0.12s;
   }
-  .gas-main-lbl { font-size: 10px; text-transform: uppercase; color: var(--accent); letter-spacing: 0.5px; margin-bottom: 4px; }
-  .gas-main-val { font-size: 24px; font-weight: 500; color: var(--accent); }
-  .gas-main-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .gas-main-lbl { font-size: 12px; text-transform: uppercase; color: var(--accent); letter-spacing: 0.5px; }
+  .gas-main-val { font-size: 20px; font-weight: 500; color: var(--accent); }
+  .gas-main-sub { font-size: 12px; color: var(--muted); }
 
   .gas-dropdown {
     position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 50;
     background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
     padding: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.12);
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
   }
   .gas-opt {
-    padding: 10px 4px; border-radius: 8px; border: 1px solid var(--border);
+    padding: 11px 4px; border-radius: 8px; border: 1px solid var(--border);
     background: var(--input); color: var(--text); font-size: 13px; cursor: pointer; text-align: center;
   }
-  .gas-opt.wide { grid-column: span 2; }
+  .gas-opt.wide { grid-column: span 3; }
   .gas-opt.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); font-weight: 500; }
 
-  .mass-box {
-    background: var(--input); border-radius: 12px; padding: 8px;
-    display: flex; flex-direction: column; justify-content: space-between; align-items: center; border: 1px solid var(--border);
+  .mass-row-box {
+    width: 100%; background: var(--input); border-radius: 12px; padding: 8px 10px;
+    display: grid; grid-template-columns: 56px 1fr 56px; gap: 8px; align-items: center;
+    border: 1px solid var(--border);
   }
-  .mass-box label { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 500; }
   .mass-step-btn {
-    width: 100%; padding: 7px 0; border-radius: 8px; border: 1px solid var(--border);
-    background: #ffffff; color: var(--text); font-size: 15px; cursor: pointer; user-select: none;
+    height: 44px; border-radius: 9px; border: 1px solid var(--border);
+    background: #ffffff; color: var(--text); font-size: 16px; cursor: pointer; user-select: none;
   }
   .mass-step-btn:active { background: var(--blue); color: #ffffff; }
+  .mass-center { display: flex; flex-direction: column; align-items: center; }
+  .mass-center label { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 500; }
   .mass-input {
     width: 100%; background: transparent; border: none; color: var(--text);
-    font-size: 24px; font-weight: 500; text-align: center; padding: 4px 0; outline: none;
+    font-size: 24px; font-weight: 500; text-align: center; padding: 2px 0; outline: none;
   }
 
   /* Два квадратных блока телеметрии */
@@ -97,16 +99,15 @@
 
   /* Кнопки и поля */
   .row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
-  .manual-actions { display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px; }
   .field { flex: 1; }
   .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
   .field input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: var(--text); font-size: 15px; font-weight: 500; text-align: center; }
   .calc-box { background: var(--input); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.6; border-left: 3px solid var(--blue); }
   .calc-box span { float: right; font-weight: 500; }
-  .btn-main { width: 100%; padding: 14px 10px; border-radius: 12px; border: none; background: var(--accent); color: #ffffff; font-size: 14px; font-weight: 500; cursor: pointer; text-transform: uppercase; letter-spacing: 0.4px; }
+  .btn-main { width: 100%; padding: 15px 10px; border-radius: 12px; border: none; background: var(--accent); color: #ffffff; font-size: 15px; font-weight: 500; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; }
   .btn-main.blue { background: var(--blue); color: #ffffff; margin-top: 8px; }
-  .btn-main.stop { background: var(--red); color: #ffffff; }
-  .btn-stop-inline { width: 100%; padding: 14px 10px; border-radius: 12px; border: 1px solid #fecaca; background: #fef2f2; color: var(--red); font-size: 14px; font-weight: 500; cursor: pointer; text-transform: uppercase; letter-spacing: 0.4px; }
+  .btn-stop-bottom { width: 100%; padding: 16px; border-radius: 14px; border: none; background: #dc2626; color: #ffffff; font-size: 16px; font-weight: 500; cursor: pointer; text-transform: uppercase; letter-spacing: 0.8px; box-shadow: 0 4px 12px rgba(220,38,38,0.28); }
+  .btn-stop-bottom:active { background: #b91c1c; }
   .btn-sec { padding: 11px 6px; border-radius: 10px; border: 1px solid var(--border); background: #ffffff; color: var(--text); font-size: 12px; cursor: pointer; flex: 1; }
   .btn-sec.pshik { border-color: #fde68a; background: #fffbeb; color: var(--orange); font-weight: 500; }
   .status-panel { margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--input); border: 1px solid var(--border); text-align: center; }
@@ -130,7 +131,7 @@
 <!-- ОСНОВНОЙ РАБОЧИЙ ЭКРАН -->
 <div id="mainView">
 
-  <!-- 1. РЕЖИМ ЗАПРАВКИ И ПАРАМЕТРЫ -->
+  <!-- 1. ЗАПРАВКА: РЕЖИМ -> ХЛАДАГЕНТ -> ВЕС -> ЗАЛИТЬ -->
   <div class="card" style="border-color:#bbf7d0;">
     <div class="card-title">1. Заправка</div>
     <div class="mode-switch">
@@ -138,13 +139,13 @@
       <button id="btnModeAuto" class="mode-btn auto-tab" onclick="setWorkMode('AUTO')">🤖 Автомат</button>
     </div>
 
-    <!-- Выбор хладагента и веса -->
-    <div class="params-split">
+    <!-- Вертикальный стек: Хладагент -> Вес -->
+    <div class="params-stack">
       <div class="gas-selector-wrap">
         <button type="button" class="gas-main-btn" onclick="toggleGasMenu()">
           <span class="gas-main-lbl">Хладагент</span>
           <span class="gas-main-val" id="selectedGasText">R600a</span>
-          <span class="gas-main-sub">Сменить газ ▾</span>
+          <span class="gas-main-sub">Сменить ▾</span>
         </button>
 
         <div id="gasDropdown" class="gas-dropdown hidden">
@@ -158,18 +159,19 @@
         </div>
       </div>
 
-      <div class="mass-box">
-        <label>Вес (г)</label>
-        <button class="mass-step-btn" onclick="stepMass(1)">▲</button>
-        <input type="number" id="inMass" class="mass-input" value="45" oninput="recalc()">
+      <div class="mass-row-box">
         <button class="mass-step-btn" onclick="stepMass(-1)">▼</button>
+        <div class="mass-center">
+          <label>Вес заправки (г)</label>
+          <input type="number" id="inMass" class="mass-input" value="45" oninput="recalc()">
+        </div>
+        <button class="mass-step-btn" onclick="stepMass(1)">▲</button>
       </div>
     </div>
 
-    <!-- Управление ручного режима: ЗАЛИТЬ и СТОП в одну строку -->
-    <div id="manualBlock" class="manual-actions">
+    <!-- Кнопка ЗАЛИТЬ (ручной режим) -->
+    <div id="manualBlock">
       <button class="btn-main" onclick="startManualBaseFill()">ЗАЛИТЬ (<span id="btnManualMass">45.0</span> г)</button>
-      <button class="btn-stop-inline" onclick="manualStop()">СТОП</button>
     </div>
 
     <!-- Управление автомата -->
@@ -188,7 +190,7 @@
         <div>Стартовая база (93%): <span id="outBaseAuto" style="color:var(--accent)">41.9 г</span></div>
         <div>Полная доза по весу: <span id="outMaxAuto" style="color:var(--orange)">45.0 г</span></div>
       </div>
-      <button id="btnStartStop" class="btn-main blue" onclick="toggleAutoProcess()">ЗАПУСТИТЬ АВТО-ЗАПРАВКУ</button>
+      <button id="btnStartStop" class="btn-main blue" onclick="startAutoProcess()">ЗАПУСТИТЬ АВТО-ЗАПРАВКУ</button>
     </div>
 
     <div id="statusPanel" class="status-panel hidden">
@@ -231,6 +233,9 @@
       </div>
     </div>
   </div>
+
+  <!-- КРАСНАЯ КНОПКА СТОП В САМОМ НИЗУ ЭКРАНА -->
+  <button class="btn-stop-bottom" onclick="emergencyStop()">СТОП КЛАПАН</button>
 
 </div>
 
@@ -544,15 +549,18 @@ function checkManualFinish() {
   }
 }
 
-function manualStop() {
+function emergencyStop() {
   manualTarget = 0;
-  sendCmd({ cmd: "STOP" });
-  showStatus("Клапан закрыт", `Текущая доза: ${state.dosed.toFixed(1)} г`);
+  if (auto.running) {
+    stopAutoProcess("Остановлено пользователем", false);
+  } else {
+    sendCmd({ cmd: "STOP" });
+    showStatus("Клапан закрыт", `Текущая доза: ${state.dosed.toFixed(1)} г`);
+  }
 }
 
-function toggleAutoProcess() { auto.running ? stopAutoProcess("Остановлено пользователем", false) : startAutoProcess(); }
-
 function startAutoProcess() {
+  if (auto.running) return;
   if (maxDose <= 0) return alert("Введите вес заправки!");
   if (!isTempConnected()) {
     const ok = confirm("Датчик температуры обратки не подключен (прочерки). Автомат зальёт заданный вес по весам без контроля перегрева. Продолжить?");
@@ -560,8 +568,6 @@ function startAutoProcess() {
   }
   unlockAudio();
   auto = { running: true, phase: "BASE_FILL", soakEndTime: 0, trimCount: 0, loopId: setInterval(runAutoStateMachine, 500) };
-  const btn = document.getElementById('btnStartStop');
-  btn.innerText = "ЭКСТРЕННЫЙ СТОП"; btn.classList.add('stop');
   sendCmd({
     cmd: "AUTO_START", gas: selectedGas, base_g: isTempConnected() ? baseDose : maxDose, max_g: maxDose,
     target_sh: parseFloat(document.getElementById('inTargetSH').value) || 36.0,
@@ -571,8 +577,6 @@ function startAutoProcess() {
 
 function stopAutoProcess(reason, soundType) {
   auto.running = false; auto.phase = "IDLE"; clearInterval(auto.loopId); sendCmd({ cmd: "STOP" });
-  const btn = document.getElementById('btnStartStop');
-  btn.innerText = "ЗАПУСТИТЬ АВТО-ЗАПРАВКУ"; btn.classList.remove('stop');
   showStatus(reason, `Итого залито: ${state.dosed.toFixed(1)} г ${selectedGas}`);
   if (soundType) notifySound(soundType);
 }
