@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Заправочная станция Pro</title>
+<title>Заправочная станция Pro (BLE)</title>
 <style>
   :root {
     --bg: #f3f5f8; --card: #ffffff; --input: #f8fafc; --border: #e2e8f0;
@@ -14,11 +14,22 @@
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 400; }
   body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+
   .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 6px; }
-  .title { font-size: 17px; font-weight: 500; letter-spacing: -0.2px; }
-  .badges { display: flex; gap: 6px; align-items: center; }
-  .badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; background: var(--red-bg); color: var(--red); }
-  .badge.online { background: var(--accent-bg); color: var(--accent); }
+  .header-left { display: flex; gap: 6px; align-items: center; }
+  .header-right { display: flex; gap: 6px; align-items: center; }
+
+  .badge { padding: 5px 11px; border-radius: 20px; font-size: 11px; font-weight: 500; background: var(--red-bg); color: var(--red); cursor: pointer; transition: 0.2s; }
+  .badge.online { background: var(--blue-bg); color: var(--blue); border: 1px solid #bae6fd; }
+
+  .bat-pill {
+    position: relative; overflow: hidden; padding: 5px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 500; background: #e2e8f0; color: var(--text);
+    border: 1px solid #cbd5e1; min-width: 68px; text-align: center;
+  }
+  .bat-fill { position: absolute; top: 0; left: 0; bottom: 0; width: 0%; background: var(--accent); transition: width 0.3s, background 0.3s; z-index: 1; }
+  .bat-text { position: relative; z-index: 2; }
+
   .top-btn { padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; border: 1px solid #bae6fd; background: var(--blue-bg); color: var(--blue); cursor: pointer; }
   .top-btn.active { background: var(--blue); color: #ffffff; border-color: var(--blue); }
   .top-btn.srv { border-color: var(--border); background: #ffffff; color: var(--text); }
@@ -31,8 +42,7 @@
   .gas-selector-wrap { position: relative; width: 100%; }
   .gas-main-btn {
     width: 100%; background: var(--accent-bg); border: 1px solid #86efac; border-radius: 12px;
-    padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
-    cursor: pointer; transition: 0.12s;
+    padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
   }
   .gas-main-lbl { font-size: 12px; text-transform: uppercase; color: var(--accent); letter-spacing: 0.5px; }
   .gas-main-val { font-size: 20px; font-weight: 500; color: var(--accent); }
@@ -42,49 +52,31 @@
     position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 50;
     background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
     padding: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.12);
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
   }
-  .gas-opt {
-    padding: 11px 4px; border-radius: 8px; border: 1px solid var(--border);
-    background: var(--input); color: var(--text); font-size: 13px; cursor: pointer; text-align: center;
-  }
-  .gas-opt.wide { grid-column: span 3; }
+  .gas-opt { padding: 11px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--input); color: var(--text); font-size: 13px; cursor: pointer; text-align: center; }
   .gas-opt.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); font-weight: 500; }
   .mass-row-box {
     width: 100%; background: var(--input); border-radius: 12px; padding: 8px 10px;
-    display: grid; grid-template-columns: 56px 1fr 56px; gap: 8px; align-items: center;
-    border: 1px solid var(--border);
+    display: grid; grid-template-columns: 56px 1fr 56px; gap: 8px; align-items: center; border: 1px solid var(--border);
   }
-  .mass-step-btn {
-    height: 44px; border-radius: 9px; border: 1px solid var(--border);
-    background: #ffffff; color: var(--text); font-size: 16px; cursor: pointer; user-select: none;
-  }
+  .mass-step-btn { height: 44px; border-radius: 9px; border: 1px solid var(--border); background: #ffffff; color: var(--text); font-size: 16px; cursor: pointer; user-select: none; }
   .mass-step-btn:active { background: var(--blue); color: #ffffff; }
   .mass-center { display: flex; flex-direction: column; align-items: center; }
   .mass-center label { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 500; }
-  .mass-input {
-    width: 100%; background: transparent; border: none; color: var(--text);
-    font-size: 24px; font-weight: 500; text-align: center; padding: 2px 0; outline: none;
-  }
+  .mass-input { width: 100%; background: transparent; border: none; color: var(--text); font-size: 24px; font-weight: 500; text-align: center; padding: 2px 0; outline: none; }
 
   .btn-progress {
     position: relative; overflow: hidden; width: 100%; padding: 15px 10px;
     border-radius: 12px; border: none; background: var(--accent); color: #ffffff;
-    font-size: 15px; font-weight: 500; cursor: pointer; text-transform: uppercase;
-    letter-spacing: 0.5px; transition: background 0.2s, color 0.2s;
+    font-size: 15px; font-weight: 500; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px;
   }
   .btn-progress.charging { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
-  .btn-progress-fill {
-    position: absolute; top: 0; left: 0; bottom: 0; width: 0%;
-    background: var(--accent); transition: width 0.25s ease-out; z-index: 1;
-  }
+  .btn-progress-fill { position: absolute; top: 0; left: 0; bottom: 0; width: 0%; background: var(--accent); transition: width 0.25s ease-out; z-index: 1; }
   .btn-progress-label { position: relative; z-index: 2; }
 
-  .plate-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
-  .plate-btn {
-    padding: 10px 2px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--input); color: var(--text); font-size: 13px; cursor: pointer; text-align: center;
-  }
+  .plate-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+  .plate-btn { padding: 10px 4px; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: var(--text); font-size: 13px; cursor: pointer; text-align: center; }
   .plate-btn small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
   .plate-btn.active { border-color: var(--blue); background: var(--blue-bg); color: var(--blue); font-weight: 500; }
   .plate-btn.active small { color: var(--blue); }
@@ -102,12 +94,12 @@
   .sq-sub-val { font-size: 19px; font-weight: 500; }
   .sq-hint { font-size: 10px; color: var(--muted); }
 
-  .weight-bar {
-    background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px;
-    padding: 10px; display: flex; justify-content: space-around; align-items: center; text-align: center;
-  }
+  .bottom-split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; }
+  .sub-box { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
   .metric-lbl { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 500; }
   .metric-val { font-size: 20px; font-weight: 500; margin: 2px 0; }
+  .tank-bar-bg { width: 100%; height: 7px; background: #dbeafe; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .tank-bar-fill { height: 100%; width: 75%; background: var(--blue); border-radius: 99px; transition: width 0.3s, background 0.3s; }
 
   .row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
   .field { flex: 1; }
@@ -122,21 +114,41 @@
   .btn-stop-bottom:active { background: #b91c1c; }
   .btn-sec { padding: 11px 6px; border-radius: 10px; border: 1px solid var(--border); background: #ffffff; color: var(--text); font-size: 12px; cursor: pointer; flex: 1; }
   .btn-sec.pshik { border-color: #fde68a; background: #fffbeb; color: var(--orange); font-weight: 500; }
+  .btn-sec.ok { border-color: #86efac; background: var(--accent-bg); color: var(--accent); font-weight: 500; }
   .status-panel { margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--input); border: 1px solid var(--border); text-align: center; }
   .phase-text { font-size: 13px; font-weight: 500; color: var(--blue); }
   .timer-text { font-size: 12px; color: var(--muted); margin-top: 3px; }
   .srv-note { font-size: 11px; color: var(--muted); line-height: 1.45; margin-bottom: 8px; }
+
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.5); display: flex; justify-content: center; align-items: center; padding: 16px; z-index: 100; }
+  .modal-card { background: #ffffff; border-radius: 16px; padding: 18px; width: 100%; max-width: 360px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); text-align: center; }
+  .modal-title { font-size: 17px; font-weight: 500; margin-bottom: 8px; color: var(--text); }
+  .modal-desc { font-size: 13px; color: var(--muted); line-height: 1.45; margin-bottom: 14px; }
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
 
+<div id="connectModal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-title">Bluetooth подключение</div>
+    <div class="modal-desc">Включите питание заправочной станции и Bluetooth на телефоне, затем выберите устройство <b>R600a_Station</b>.</div>
+    <button class="btn-main blue" style="margin-bottom:8px;" onclick="connectBLE()">ПОДКЛЮЧИТЬСЯ ПО BLUETOOTH</button>
+    <button class="btn-sec" style="width:100%; padding:11px;" onclick="closeConnectModal()">Позже</button>
+  </div>
+</div>
+
 <div class="header">
-  <div class="title">Станция заправки</div>
-  <div class="badges">
+  <div class="header-left">
+    <div id="connBadge" class="badge" onclick="handleConnBadgeClick()">OFFLINE</div>
+    <div id="batBadge" class="bat-pill hidden">
+      <div id="batFill" class="bat-fill"></div>
+      <span id="batText" class="bat-text">🔋 100%</span>
+    </div>
+  </div>
+  <div class="header-right">
     <button id="soundBtn" class="top-btn active" onclick="toggleSound()">🔔 Звук</button>
     <button id="srvBtn" class="top-btn srv" onclick="toggleServiceView()">⚙ Сервис</button>
-    <div id="connBadge" class="badge">OFFLINE</div>
   </div>
 </div>
 
@@ -151,12 +163,11 @@
         </button>
         <div id="gasDropdown" class="gas-dropdown hidden">
           <button class="gas-opt active" onclick="pickGas('R600a', this)">R600a</button>
-          <button class="gas-opt" onclick="pickGas('R134a', this)">R134a</button>
+          <button class="gas-opt" onclick="pickGas('R134a / R22', this)">R134a / R22</button>
           <button class="gas-opt" onclick="pickGas('R12', this)">R12</button>
-          <button class="gas-opt" onclick="pickGas('R22', this)">R22</button>
           <button class="gas-opt" onclick="pickGas('R404A', this)">R404A</button>
           <button class="gas-opt" onclick="pickGas('R410A', this)">R410A</button>
-          <button class="gas-opt wide" onclick="pickGas('R290', this)">R290 (Пропан)</button>
+          <button class="gas-opt" onclick="pickGas('R290', this)">R290 (Пропан)</button>
         </div>
       </div>
 
@@ -203,15 +214,18 @@
       </div>
     </div>
 
-    <div class="weight-bar">
-      <div>
+    <div class="bottom-split">
+      <div class="sub-box">
         <div class="metric-lbl">Залито (<span id="dosedGasLbl">R600a</span>)</div>
         <div class="metric-val" id="valDosed" style="color:var(--accent)">0.0 г</div>
       </div>
-      <div style="border-left:1px solid #bae6fd; height:32px;"></div>
-      <div>
+
+      <div class="sub-box">
         <div class="metric-lbl">Остаток в баллоне</div>
-        <div class="metric-val" id="valWeight" style="font-size:18px; color:var(--text)">450.0 г</div>
+        <div class="metric-val" id="valWeight" style="font-size:19px; color:var(--text)">450.0 г</div>
+        <div class="tank-bar-bg">
+          <div id="tankBarFill" class="tank-bar-fill"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -222,13 +236,12 @@
 <div id="autoView" class="hidden">
   <div class="card" style="border-color:#7dd3fc;">
     <div class="card-title">Заправка по шильдику</div>
-    <div class="srv-note">Станция заправляет <b>R600a</b>. Если на шильдике указан другой газ, доза R600a рассчитывается автоматически с коэффициентом <b>42%</b>.</div>
+    <div class="srv-note">Станция заправляет <b>R600a</b>. Если на шильдике указан другой газ, доза R600a рассчитывается автоматически.</div>
 
     <div class="plate-grid">
       <button class="plate-btn active" onclick="pickPlateGas('R600a', this)">R600a<small>100%</small></button>
-      <button class="plate-btn" onclick="pickPlateGas('R134a', this)">R134a<small>× 42%</small></button>
-      <button class="plate-btn" onclick="pickPlateGas('R12', this)">R12<small>× 42%</small></button>
-      <button class="plate-btn" onclick="pickPlateGas('R22', this)">R22<small>× 42%</small></button>
+      <button class="plate-btn" onclick="pickPlateGas('R134a / R22', this)">R134a / R22<small>× 42%</small></button>
+      <button class="plate-btn" onclick="pickPlateGas('R12', this)">R12<small>× 40%</small></button>
     </div>
 
     <div class="row">
@@ -281,22 +294,19 @@
 
 <div id="serviceView" class="hidden">
   <div class="card">
-    <div class="card-title">Вес пустого баллона (тара)</div>
-    <div class="srv-note">Укажите вес пустого баллона, чтобы на главном экране отображался чистый остаток газа (нетто).</div>
+    <div class="card-title">Вес пустого баллона</div>
+    <div class="srv-note">Введите вес пустого баллона — приложение автоматически посчитает чистый остаток газа (нетто).</div>
     <div class="row">
       <div class="field">
         <label>Пустой баллон (г)</label>
-        <input type="number" id="inBottleTare" value="0" step="0.5" oninput="saveBottleTare()">
+        <input type="number" id="inBottleTare" value="0" step="0.5" oninput="previewBottleTare()">
       </div>
       <div class="field">
-        <label>Чистый остаток (нетто)</label>
+        <label>Остаток газа (нетто)</label>
         <input type="text" id="srvNetGasLive" value="450.0 г" readonly>
       </div>
     </div>
-    <div class="row" style="margin-bottom:0;">
-      <button class="btn-sec" onclick="setBottleTareZero()">Без вычета (0 г)</button>
-      <button class="btn-sec pshik" onclick="captureCurrentAsBottleTare()">Запомнить текущий как пустой</button>
-    </div>
+    <button class="btn-sec ok" style="width:100%; padding:12px;" onclick="applyBottleTare()">Ввод</button>
   </div>
 
   <div class="card">
@@ -304,10 +314,9 @@
     <div class="srv-note">Откройте коллектор в атмосферу (0.00 бар) и нажмите «Обнулить датчик».</div>
     <div class="row" style="margin-bottom:0;">
       <div class="field" style="flex:0.8;">
-        <label>Сейчас</label>
         <input type="text" id="srvPressLive" value="0.00 бар" readonly>
       </div>
-      <button class="btn-sec pshik" style="flex:1.2; padding:12px;" onclick="zeroPressConfirm()">Обнулить датчик</button>
+      <button class="btn-sec pshik" style="flex:1.2; padding:11px;" onclick="zeroPressConfirm()">Обнулить датчик</button>
     </div>
   </div>
 
@@ -342,43 +351,64 @@
   <button class="btn-main blue" onclick="toggleServiceView()">← ВЕРНУТЬСЯ К ЗАПРАВКЕ</button>
 </div>
 <script>
+const BLE_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+const BLE_RX_CHAR_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e"; // Запись команд в ESP32
+const BLE_TX_CHAR_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"; // Приём телеметрии от ESP32
+
 const ANTOINE = {
-  "R600a": { A: 3.83744, B: 857.73,  C: 235.63 },
-  "R134a": { A: 4.10110, B: 909.65,  C: 237.80 },
-  "R12":   { A: 3.92450, B: 842.10,  C: 243.50 },
-  "R22":   { A: 4.08250, B: 834.80,  C: 248.20 },
-  "R404A": { A: 4.14800, B: 822.50,  C: 251.40 },
-  "R410A": { A: 4.21500, B: 818.40,  C: 254.10 },
-  "R290":  { A: 3.98290, B: 819.30,  C: 248.60 }
+  "R600a":       { A: 3.83744, B: 857.73,  C: 235.63 },
+  "R134a / R22": { A: 4.10110, B: 909.65,  C: 237.80 },
+  "R12":         { A: 3.92450, B: 842.10,  C: 243.50 },
+  "R404A":       { A: 4.14800, B: 822.50,  C: 251.40 },
+  "R410A":       { A: 4.21500, B: 818.40,  C: 254.10 },
+  "R290":        { A: 3.98290, B: 819.30,  C: 248.60 }
 };
 
 let selectedGas = "R600a", plateGas = "R600a", currentView = "MAIN";
 let manualMass = 45.0, calcNorm600 = 45.0, baseDose = 41.9, maxDose = 47.3;
 let bottleTare = parseFloat(localStorage.getItem('station_bottle_tare')) || 0;
-let state = { weight: 450.0, dosed: 0.0, pressure: 0.00, tempPipe: null };
+let maxNetGasSeen = parseFloat(localStorage.getItem('station_max_net_gas')) || 450.0;
+let state = { weight: 450.0, dosed: 0.0, pressure: 0.00, tempPipe: null, batPct: null };
 let auto = { running: false, phase: "IDLE", soakEndTime: 0, trimCount: 0, loopId: null };
-let manualTarget = 0, soundEnabled = true, audioCtx = null, ws = null;
+let manualTarget = 0, soundEnabled = true, audioCtx = null;
+let bleDevice = null, bleRxChar = null, bleTxChar = null, bleBuffer = "";
 
 document.getElementById('inBottleTare').value = bottleTare;
 
-function saveBottleTare() {
+function openConnectModal() {
+  document.getElementById('connectModal').classList.remove('hidden');
+}
+
+function closeConnectModal() {
+  document.getElementById('connectModal').classList.add('hidden');
+}
+
+function handleConnBadgeClick() {
+  if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
+    if (confirm("Отключиться от станции?")) {
+      bleDevice.gatt.disconnect();
+    }
+  } else {
+    openConnectModal();
+  }
+}
+
+function previewBottleTare() {
   bottleTare = Math.max(0, parseFloat(document.getElementById('inBottleTare').value) || 0);
-  localStorage.setItem('station_bottle_tare', bottleTare);
-  sendCmd({ cmd: "set_bottle_tare", tare_g: bottleTare });
   updateUI();
 }
 
-function setBottleTareZero() {
-  document.getElementById('inBottleTare').value = 0;
-  saveBottleTare();
-}
-
-function captureCurrentAsBottleTare() {
-  const cur = Math.max(0, +state.weight.toFixed(1));
-  document.getElementById('inBottleTare').value = cur;
-  saveBottleTare();
+function applyBottleTare() {
+  bottleTare = Math.max(0, parseFloat(document.getElementById('inBottleTare').value) || 0);
+  localStorage.setItem('station_bottle_tare', bottleTare);
+  const netNow = Math.max(0, +(state.weight - bottleTare).toFixed(1));
+  if (netNow > 20) {
+    maxNetGasSeen = netNow;
+    localStorage.setItem('station_max_net_gas', maxNetGasSeen);
+  }
+  sendCmd({ cmd: "set_bottle_tare", tare_g: bottleTare });
   notifySound('OK');
-  alert(`Вес пустого баллона запомнен: ${cur.toFixed(1)} г`);
+  updateUI();
 }
 
 function zeroPressConfirm() {
@@ -452,7 +482,6 @@ function switchView(viewName) {
 function toggleServiceView() {
   switchView(currentView === 'SERVICE' ? 'MAIN' : 'SERVICE');
 }
-
 function openAutoView() {
   selectedGas = "R600a";
   document.getElementById('selectedGasText').innerText = "R600a";
@@ -523,7 +552,10 @@ function pickPlateGas(gas, btnEl) {
 
 function recalcAuto() {
   const plateMass = parseFloat(document.getElementById('inPlateMass').value) || 0;
-  const coeff = (plateGas === "R600a") ? 1.00 : 0.42;
+  let coeff = 1.00;
+  if (plateGas === "R134a / R22") coeff = 0.42;
+  else if (plateGas === "R12") coeff = 0.40;
+
   calcNorm600 = +(plateMass * coeff).toFixed(1);
   baseDose    = +(calcNorm600 * 0.93).toFixed(1);
   maxDose     = +(calcNorm600 * 1.05).toFixed(1);
@@ -532,39 +564,117 @@ function recalcAuto() {
   document.getElementById('outBaseAuto').innerText = baseDose.toFixed(1) + " г";
   document.getElementById('outMaxAuto').innerText  = maxDose.toFixed(1) + " г";
 }
-function connectWS() {
-  const host = window.location.hostname || "192.168.4.1";
-  try {
-    ws = new WebSocket(`ws://${host}:81/`);
-    ws.onopen = () => {
-      document.getElementById('connBadge').innerText = "ESP32 ONLINE";
-      document.getElementById('connBadge').classList.add('online');
-      sendCmd({ cmd: "set_bottle_tare", tare_g: bottleTare });
-    };
-    ws.onclose = () => {
-      document.getElementById('connBadge').innerText = "OFFLINE";
-      document.getElementById('connBadge').classList.remove('online');
-      setTimeout(connectWS, 3000);
-    };
-    ws.onmessage = (e) => {
-      const d = JSON.parse(e.data);
-      if (d.weight !== undefined) state.weight = d.weight;
-      if (d.dosed !== undefined) state.dosed = d.dosed;
-      if (d.pressure !== undefined) state.pressure = d.pressure;
-      if (d.tempPipe !== undefined) {
-        state.tempPipe = (d.tempPipe === null || d.tempPipe <= -100 || d.tempPipe >= 150) ? null : d.tempPipe;
-      }
-      checkManualFinish(); updateUI();
-    };
-  } catch (err) {}
-}
 
-function sendCmd(obj) {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify(obj));
+function updateBatteryBadge(isConnected) {
+  const pill = document.getElementById('batBadge');
+  const fill = document.getElementById('batFill');
+  const txt  = document.getElementById('batText');
+
+  if (!isConnected) {
+    pill.classList.add('hidden');
+    return;
+  }
+  pill.classList.remove('hidden');
+  const pct = (state.batPct !== null && !isNaN(state.batPct)) ? Math.max(0, Math.min(100, Math.round(state.batPct))) : 100;
+  fill.style.width = pct + "%";
+  txt.innerText = `🔋 ${pct}%`;
+
+  if (pct <= 20) {
+    fill.style.background = "#fca5a5";
+    txt.style.color = "#991b1b";
+  } else if (pct <= 50) {
+    fill.style.background = "#fde68a";
+    txt.style.color = "#92400e";
+  } else {
+    fill.style.background = "#86efac";
+    txt.style.color = "#14532d";
   }
 }
 
+function setBleConnectedUI(isConnected) {
+  const badge = document.getElementById('connBadge');
+  if (isConnected) {
+    badge.innerText = "ПОДКЛЮЧЕНО";
+    badge.classList.add('online');
+    closeConnectModal();
+    updateBatteryBadge(true);
+  } else {
+    badge.innerText = "OFFLINE";
+    badge.classList.remove('online');
+    updateBatteryBadge(false);
+    bleRxChar = null;
+    bleTxChar = null;
+  }
+}
+
+async function connectBLE() {
+  unlockAudio();
+  if (!navigator.bluetooth) {
+    return alert("Ваш браузер не поддерживает Web Bluetooth. Используйте Google Chrome на Android или ПК.");
+  }
+  try {
+    bleDevice = await navigator.bluetooth.requestDevice({
+      filters: [{ namePrefix: "R600a" }, { services: [BLE_SERVICE_UUID] }],
+      optionalServices: [BLE_SERVICE_UUID]
+    });
+    bleDevice.addEventListener('gattserverdisconnected', () => {
+      setBleConnectedUI(false);
+    });
+
+    const server = await bleDevice.gatt.connect();
+    const service = await server.getPrimaryService(BLE_SERVICE_UUID);
+    bleRxChar = await service.getCharacteristic(BLE_RX_CHAR_UUID);
+    bleTxChar = await service.getCharacteristic(BLE_TX_CHAR_UUID);
+
+    await bleTxChar.startNotifications();
+    bleTxChar.addEventListener('characteristicvaluechanged', handleBleData);
+
+    setBleConnectedUI(true);
+    notifySound('OK');
+    sendCmd({ cmd: "set_bottle_tare", tare_g: bottleTare });
+  } catch (err) {
+    if (err.name !== 'NotFoundError') {
+      alert("Ошибка Bluetooth: " + err.message);
+    }
+  }
+}
+
+function handleBleData(event) {
+  const chunk = new TextDecoder().decode(event.target.value);
+  bleBuffer += chunk;
+  let nlIdx;
+  while ((nlIdx = bleBuffer.indexOf('\n')) >= 0) {
+    const line = bleBuffer.slice(0, nlIdx).trim();
+    bleBuffer = bleBuffer.slice(nlIdx + 1);
+    if (!line) continue;
+    try {
+      const d = JSON.parse(line);
+      if (d.weight !== undefined) state.weight = d.weight;
+      if (d.dosed !== undefined) state.dosed = d.dosed;
+      if (d.pressure !== undefined) state.pressure = d.pressure;
+      if (d.bat !== undefined) state.batPct = d.bat;
+      if (d.tempPipe !== undefined) {
+        state.tempPipe = (d.tempPipe === null || d.tempPipe <= -100 || d.tempPipe >= 150) ? null : d.tempPipe;
+      }
+      updateBatteryBadge(true);
+      checkManualFinish();
+      updateUI();
+    } catch (e) {}
+  }
+}
+
+async function sendCmd(obj) {
+  if (!bleRxChar) return;
+  try {
+    const payload = new TextEncoder().encode(JSON.stringify(obj) + "\n");
+    await bleRxChar.writeValueWithoutResponse(payload);
+  } catch (err) {
+    try {
+      const payload = new TextEncoder().encode(JSON.stringify(obj) + "\n");
+      await bleRxChar.writeValue(payload);
+    } catch (e) {}
+  }
+}
 function showMainStatus(phase, timer) {
   const panel = document.getElementById('statusPanel');
   if (!phase && !timer) return panel.classList.add('hidden');
@@ -603,6 +713,11 @@ function updateUI() {
   const tBoil600 = calcBoilTemp("R600a", state.pressure);
   const netGas = +(state.weight - bottleTare).toFixed(1);
 
+  if (netGas > maxNetGasSeen && netGas < 2000) {
+    maxNetGasSeen = netGas;
+    localStorage.setItem('station_max_net_gas', maxNetGasSeen);
+  }
+
   updateChargeButtonProgress();
 
   document.getElementById('valPress').innerText  = `${state.pressure > 0 ? '+' : ''}${state.pressure.toFixed(2)} бар`;
@@ -610,8 +725,21 @@ function updateUI() {
   document.getElementById('valDosed').innerText  = state.dosed.toFixed(1) + " г";
 
   const weightEl = document.getElementById('valWeight');
+  const tankFill = document.getElementById('tankBarFill');
   weightEl.innerText = netGas.toFixed(1) + " г";
-  weightEl.style.color = (bottleTare > 0 && netGas <= 15.0) ? "var(--red)" : "var(--text)";
+
+  const tankPct = maxNetGasSeen > 0 ? Math.max(0, Math.min(100, (netGas / maxNetGasSeen) * 100)) : 0;
+  tankFill.style.width = tankPct.toFixed(0) + "%";
+  if (netGas <= 25.0 || tankPct <= 15) {
+    weightEl.style.color = "var(--red)";
+    tankFill.style.background = "var(--red)";
+  } else if (tankPct <= 35) {
+    weightEl.style.color = "var(--orange)";
+    tankFill.style.background = "var(--orange)";
+  } else {
+    weightEl.style.color = "var(--text)";
+    tankFill.style.background = "var(--blue)";
+  }
 
   document.getElementById('autoValDosed').innerText = state.dosed.toFixed(1) + " г";
   document.getElementById('autoValPress').innerText = `${state.pressure > 0 ? '+' : ''}${state.pressure.toFixed(2)} бар`;
@@ -774,7 +902,7 @@ function runAutoStateMachine() {
   }
 }
 
-recalc(); recalcAuto(); connectWS(); updateUI();
+recalc(); recalcAuto(); updateUI();
 </script>
 </body>
 </html>
