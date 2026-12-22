@@ -34,7 +34,7 @@
   .mode-btn.auto-tab.active { background: #ffffff; color: var(--blue); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
 
   /* Одна кнопка выбора фреона + вес со стрелками */
-  .params-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+  .params-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; margin-bottom: 12px; }
   .gas-selector-wrap { position: relative; display: flex; flex-direction: column; }
   .gas-main-btn {
     flex: 1; background: var(--accent-bg); border: 1px solid #86efac; border-radius: 12px;
@@ -46,9 +46,9 @@
   .gas-main-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
   .gas-dropdown {
-    position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; z-index: 50;
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 50;
     background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
-    padding: 6px; box-shadow: 0 -10px 25px rgba(0,0,0,0.12);
+    padding: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.12);
     display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
   }
   .gas-opt {
@@ -102,9 +102,10 @@
   .field input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--input); color: var(--text); font-size: 15px; font-weight: 500; text-align: center; }
   .calc-box { background: var(--input); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.6; border-left: 3px solid var(--blue); }
   .calc-box span { float: right; font-weight: 500; }
-  .btn-main { width: 100%; padding: 15px; border-radius: 12px; border: none; background: var(--accent); color: #ffffff; font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .btn-main { width: 100%; padding: 15px; border-radius: 12px; border: none; background: var(--accent); color: #ffffff; font-size: 14px; font-weight: 500; cursor: pointer; text-transform: uppercase; letter-spacing: 0.4px; }
   .btn-main.blue { background: var(--blue); color: #ffffff; margin-top: 8px; }
   .btn-main.stop { background: var(--red); color: #ffffff; }
+  .btn-stop-wide { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #fecaca; background: #fef2f2; color: var(--red); font-size: 13px; font-weight: 500; cursor: pointer; margin-top: 8px; text-transform: uppercase; }
   .btn-sec { padding: 11px 6px; border-radius: 10px; border: 1px solid var(--border); background: #ffffff; color: var(--text); font-size: 12px; cursor: pointer; flex: 1; }
   .btn-sec.pshik { border-color: #fde68a; background: #fffbeb; color: var(--orange); font-weight: 500; }
   .status-panel { margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--input); border: 1px solid var(--border); text-align: center; }
@@ -114,7 +115,6 @@
   .hidden { display: none !important; }
 </style>
 </head>
-
 <body>
 
 <div class="header">
@@ -129,23 +129,49 @@
 <!-- ОСНОВНОЙ РАБОЧИЙ ЭКРАН -->
 <div id="mainView">
 
-  <!-- 1. РЕЖИМ ЗАПРАВКИ (БЫВШИЙ БЛОК 3 — ТЕПЕРЬ СВЕРХУ, РУЧНОЙ СЛЕВА С АКЦЕНТОМ) -->
+  <!-- 1. РЕЖИМ ЗАПРАВКИ И ПАРАМЕТРЫ (ФРЕОН + ВЕС СРАЗУ ПОД ПЕРЕКЛЮЧАТЕЛЕМ) -->
   <div class="card" style="border-color:#bbf7d0;">
-    <div class="card-title">1. Режим заправки</div>
+    <div class="card-title">1. Заправка</div>
     <div class="mode-switch">
       <button id="btnModeManual" class="mode-btn manual-tab active" onclick="setWorkMode('MANUAL')">🖐 Ручной режим</button>
       <button id="btnModeAuto" class="mode-btn auto-tab" onclick="setWorkMode('AUTO')">🤖 Автомат</button>
     </div>
 
-    <div id="manualBlock">
-      <button class="btn-main" onclick="startManualBaseFill()">ЗАЛИТЬ ЗАДАННЫЙ ВЕС (<span id="btnManualMass">45.0</span> г)</button>
-      <div class="row" style="margin-top:8px;">
-        <button class="btn-sec pshik" onclick="manualPshik(0.5)">Пшик +0.5 г</button>
-        <button class="btn-sec pshik" onclick="manualPshik(1.5)">Пшик +1.5 г</button>
-        <button class="btn-sec" style="border-color:#fecaca; background:#fef2f2; color:var(--red);" onclick="manualStop()">СТОП</button>
+    <!-- Выбор хладагента и веса -->
+    <div class="params-split">
+      <div class="gas-selector-wrap">
+        <button type="button" class="gas-main-btn" onclick="toggleGasMenu()">
+          <span class="gas-main-lbl">Хладагент</span>
+          <span class="gas-main-val" id="selectedGasText">R600a</span>
+          <span class="gas-main-sub">Сменить газ ▾</span>
+        </button>
+
+        <div id="gasDropdown" class="gas-dropdown hidden">
+          <button class="gas-opt active" onclick="pickGas('R600a', this)">R600a</button>
+          <button class="gas-opt" onclick="pickGas('R134a', this)">R134a</button>
+          <button class="gas-opt" onclick="pickGas('R12', this)">R12</button>
+          <button class="gas-opt" onclick="pickGas('R22', this)">R22</button>
+          <button class="gas-opt" onclick="pickGas('R404A', this)">R404A</button>
+          <button class="gas-opt" onclick="pickGas('R410A', this)">R410A</button>
+          <button class="gas-opt wide" onclick="pickGas('R290', this)">R290 (Пропан)</button>
+        </div>
+      </div>
+
+      <div class="mass-box">
+        <label>Вес (г)</label>
+        <button class="mass-step-btn" onclick="stepMass(1)">▲</button>
+        <input type="number" id="inMass" class="mass-input" value="45" oninput="recalc()">
+        <button class="mass-step-btn" onclick="stepMass(-1)">▼</button>
       </div>
     </div>
 
+    <!-- Управление ручного режима (без кнопок пшиков) -->
+    <div id="manualBlock">
+      <button class="btn-main" onclick="startManualBaseFill()">ЗАЛИТЬ ЗАДАННЫЙ ВЕС (<span id="btnManualMass">45.0</span> г)</button>
+      <button class="btn-stop-wide" onclick="manualStop()">СТОП КЛАПАН</button>
+    </div>
+
+    <!-- Управление автомата -->
     <div id="autoBlock" class="hidden">
       <div class="row">
         <div class="field">
@@ -164,14 +190,9 @@
       <button id="btnStartStop" class="btn-main blue" onclick="toggleAutoProcess()">ЗАПУСТИТЬ АВТО-ЗАПРАВКУ</button>
     </div>
 
-    <div class="row" style="margin-top:10px; margin-bottom:0;">
-      <button class="btn-sec" onclick="sendCmd({cmd:'tare'})">Обнулить весы</button>
-      <button class="btn-sec" onclick="sendCmd({cmd:'zero_press'})">Сброс 0 бар</button>
-    </div>
-
     <div class="status-panel">
       <div class="phase-text" id="phaseLabel">Ручной режим активен</div>
-      <div class="timer-text" id="timerLabel">Залейте заданный вес или дозируйте пшиками</div>
+      <div class="timer-text" id="timerLabel">Выберите газ, вес и запустите заправку</div>
     </div>
   </div>
 
@@ -210,44 +231,21 @@
     </div>
   </div>
 
-  <!-- 3. ПАРАМЕТРЫ ЗАПРАВКИ (БЫВШИЙ БЛОК 1 — ТЕПЕРЬ ВНИЗУ) -->
+</div>
+
+<!-- СЕРВИСНАЯ ВКЛАДКА -->
+<div id="serviceView" class="hidden">
   <div class="card">
-    <div class="card-title">3. Параметры заправки</div>
-    <div class="params-split">
-      <div class="gas-selector-wrap">
-        <button type="button" class="gas-main-btn" onclick="toggleGasMenu()">
-          <span class="gas-main-lbl">Хладагент</span>
-          <span class="gas-main-val" id="selectedGasText">R600a</span>
-          <span class="gas-main-sub">Нажмите для смены ▴</span>
-        </button>
-
-        <div id="gasDropdown" class="gas-dropdown hidden">
-          <button class="gas-opt active" onclick="pickGas('R600a', this)">R600a</button>
-          <button class="gas-opt" onclick="pickGas('R134a', this)">R134a</button>
-          <button class="gas-opt" onclick="pickGas('R12', this)">R12</button>
-          <button class="gas-opt" onclick="pickGas('R22', this)">R22</button>
-          <button class="gas-opt" onclick="pickGas('R404A', this)">R404A</button>
-          <button class="gas-opt" onclick="pickGas('R410A', this)">R410A</button>
-          <button class="gas-opt wide" onclick="pickGas('R290', this)">R290 (Пропан)</button>
-        </div>
-      </div>
-
-      <div class="mass-box">
-        <label>Вес (г)</label>
-        <button class="mass-step-btn" onclick="stepMass(1)">▲</button>
-        <input type="number" id="inMass" class="mass-input" value="45" oninput="recalc()">
-        <button class="mass-step-btn" onclick="stepMass(-1)">▼</button>
-      </div>
+    <div class="card-title">Быстрый сброс нулей</div>
+    <div class="row" style="margin-bottom:0;">
+      <button class="btn-sec" onclick="sendCmd({cmd:'tare'})">Обнулить весы (Тара)</button>
+      <button class="btn-sec" onclick="sendCmd({cmd:'zero_press'})">Сброс 0.00 бар</button>
     </div>
   </div>
 
-</div>
-
-<!-- СЕРВИСНАЯ ВКЛАДКА (КАЛИБРОВКА И ТЕСТ КЛАПАНА) -->
-<div id="serviceView" class="hidden">
   <div class="card">
     <div class="card-title">Калибровка весов (HX711)</div>
-    <div class="srv-note">1. Снимите баллон с платформы и нажмите «Тара (0 г)».<br>2. Поставьте эталонный груз (например, 500 г), введите его точный вес и нажмите «Калибровать».</div>
+    <div class="srv-note">1. Снимите баллон с платформы и нажмите «Тара (0 г)».<br>2. Поставьте эталонный груз (например, 500 г), введите его вес и нажмите «Калибровать».</div>
     <div class="row">
       <div class="field">
         <label>Эталонный вес (г)</label>
@@ -294,7 +292,6 @@
 
   <button class="btn-main blue" onclick="toggleServiceView()">← ВЕРНУТЬСЯ К ЗАПРАВКЕ</button>
 </div>
-
 <script>
 const ANTOINE = {
   "R600a": { A: 3.83744, B: 857.73,  C: 235.63 },
@@ -427,7 +424,7 @@ function recalc() {
   document.getElementById('outMaxAuto').innerText  = maxDose.toFixed(1) + " г";
   document.getElementById('btnManualMass').innerText = maxDose.toFixed(1);
 }
-  function connectWS() {
+function connectWS() {
   const host = window.location.hostname || "192.168.4.1";
   try {
     ws = new WebSocket(`ws://${host}:81/`);
@@ -468,7 +465,7 @@ function setWorkMode(mode) {
   document.getElementById('autoBlock').classList.toggle('hidden', mode !== 'AUTO');
   document.getElementById('phaseLabel').innerText = mode === 'MANUAL' ? "Ручной режим активен" : "Автомат готов к запуску";
   document.getElementById('timerLabel').innerText = mode === 'MANUAL'
-    ? "Залейте заданный вес или дозируйте пшиками"
+    ? "Выберите газ, вес и запустите заправку"
     : "Автомат зальет 93% и доведет до 100% по протягу";
 }
 
@@ -480,7 +477,6 @@ function updateUI() {
   document.getElementById('valDosed').innerText  = state.dosed.toFixed(1) + " г";
   document.getElementById('valWeight').innerText = state.weight.toFixed(1) + " г";
 
-  // Обновляем живые поля в сервисной вкладке
   document.getElementById('srvWeightLive').value = state.weight.toFixed(1) + " г";
   document.getElementById('srvPressLive').value  = `${state.pressure > 0 ? '+' : ''}${state.pressure.toFixed(2)} бар`;
 
@@ -539,13 +535,6 @@ function checkManualFinish() {
     document.getElementById('phaseLabel').innerText = `Доза ${selectedGas} (${state.dosed.toFixed(1)} г) залита!`;
     document.getElementById('timerLabel').innerText = "Проверьте протяг и перегрев ΔT";
   }
-}
-
-function manualPshik(g) {
-  unlockAudio();
-  sendCmd({ cmd: "pshik", g: g });
-  document.getElementById('phaseLabel').innerText = `Ручной пшик +${g} г`;
-  document.getElementById('timerLabel').innerText = "Следите за давлением LP и перегревом ΔT";
 }
 
 function manualStop() {
@@ -633,4 +622,3 @@ recalc(); connectWS(); updateUI();
 </script>
 </body>
 </html>
-
