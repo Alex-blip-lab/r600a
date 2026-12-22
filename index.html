@@ -50,7 +50,6 @@
   }
   .gas-opt.wide { grid-column: span 3; }
   .gas-opt.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); font-weight: 500; }
-
   .mass-row-box {
     width: 100%; background: var(--input); border-radius: 12px; padding: 8px 10px;
     display: grid; grid-template-columns: 56px 1fr 56px; gap: 8px; align-items: center;
@@ -74,16 +73,12 @@
     font-size: 15px; font-weight: 500; cursor: pointer; text-transform: uppercase;
     letter-spacing: 0.5px; transition: background 0.2s, color 0.2s;
   }
-  .btn-progress.charging {
-    background: #dcfce7; color: #14532d; border: 1px solid #86efac;
-  }
+  .btn-progress.charging { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
   .btn-progress-fill {
     position: absolute; top: 0; left: 0; bottom: 0; width: 0%;
     background: var(--accent); transition: width 0.25s ease-out; z-index: 1;
   }
-  .btn-progress-label {
-    position: relative; z-index: 2;
-  }
+  .btn-progress-label { position: relative; z-index: 2; }
 
   .plate-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
   .plate-btn {
@@ -145,9 +140,7 @@
   </div>
 </div>
 
-<!-- 1. ОСНОВНОЙ РАБОЧИЙ ЭКРАН -->
 <div id="mainView">
-
   <div class="card" style="border-color:#bbf7d0;">
     <div class="params-stack">
       <div class="gas-selector-wrap">
@@ -156,7 +149,6 @@
           <span class="gas-main-val" id="selectedGasText">R600a</span>
           <span class="gas-main-sub">Сменить ▾</span>
         </button>
-
         <div id="gasDropdown" class="gas-dropdown hidden">
           <button class="gas-opt active" onclick="pickGas('R600a', this)">R600a</button>
           <button class="gas-opt" onclick="pickGas('R134a', this)">R134a</button>
@@ -226,10 +218,7 @@
 
   <button class="btn-auto-open" onclick="openAutoView()">ЗАПРАВКА ПО ШИЛЬДИКУ</button>
   <button class="btn-stop-bottom" onclick="emergencyStop()">СТОП КЛАПАН</button>
-
 </div>
-
-<!-- 2. ВКЛАДКА ЗАПРАВКИ ПО ШИЛЬДИКУ -->
 <div id="autoView" class="hidden">
   <div class="card" style="border-color:#7dd3fc;">
     <div class="card-title">Заправка по шильдику</div>
@@ -290,7 +279,6 @@
   <button class="btn-stop-bottom" onclick="emergencyStop()">СТОП КЛАПАН</button>
 </div>
 
-<!-- 3. СЕРВИСНАЯ ВКЛАДКА -->
 <div id="serviceView" class="hidden">
   <div class="card">
     <div class="card-title">Вес пустого баллона (тара)</div>
@@ -644,20 +632,14 @@ function updateUI() {
   const autoCardEl = document.getElementById('autoShCard');
 
   if (!isTempConnected()) {
-    pipeEl.innerText = "--.- °C";
-    pipeEl.style.color = "var(--muted)";
-    shEl.innerText   = "--.- K";
-    shEl.style.color = "var(--muted)";
-    cardEl.style.borderColor = "var(--border)";
-    cardEl.style.background  = "var(--input)";
+    pipeEl.innerText = "--.- °C"; pipeEl.style.color = "var(--muted)";
+    shEl.innerText   = "--.- K";  shEl.style.color   = "var(--muted)";
+    cardEl.style.borderColor = "var(--border)"; cardEl.style.background = "var(--input)";
     hintEl.innerText = "Датчик T не подключен";
 
-    autoPipeEl.innerText = "--.- °C";
-    autoPipeEl.style.color = "var(--muted)";
-    autoShEl.innerText   = "--.- K";
-    autoShEl.style.color = "var(--muted)";
-    autoCardEl.style.borderColor = "var(--border)";
-    autoCardEl.style.background  = "var(--input)";
+    autoPipeEl.innerText = "--.- °C"; autoPipeEl.style.color = "var(--muted)";
+    autoShEl.innerText   = "--.- K";  autoShEl.style.color   = "var(--muted)";
+    autoCardEl.style.borderColor = "var(--border)"; autoCardEl.style.background = "var(--input)";
     autoHintEl.innerText = "Датчик T не подключен";
     return;
   }
@@ -674,40 +656,27 @@ function updateUI() {
   autoShEl.innerText = `${shK600.toFixed(1)} K`;
 
   if (state.tempPipe <= 2.0 || shK < 15.0) {
-    shEl.style.color = "var(--red)";
-    cardEl.style.borderColor = "#fca5a5";
-    cardEl.style.background  = "#fef2f2";
+    shEl.style.color = "var(--red)"; cardEl.style.borderColor = "#fca5a5"; cardEl.style.background = "#fef2f2";
     hintEl.innerText = "Риск обмерзания хвоста!";
   } else if (shK <= 39.0) {
-    shEl.style.color = "var(--accent)";
-    cardEl.style.borderColor = "#86efac";
-    cardEl.style.background  = "#f0fdf4";
+    shEl.style.color = "var(--accent)"; cardEl.style.borderColor = "#86efac"; cardEl.style.background = "#f0fdf4";
     hintEl.innerText = "Идеальный протяг";
   } else {
-    shEl.style.color = "var(--blue)";
-    cardEl.style.borderColor = "var(--border)";
-    cardEl.style.background  = "var(--input)";
+    shEl.style.color = "var(--blue)"; cardEl.style.borderColor = "var(--border)"; cardEl.style.background = "var(--input)";
     hintEl.innerText = "Идет протяг / недозаправка";
   }
 
   if (state.tempPipe <= 2.0 || shK600 < 15.0) {
-    autoShEl.style.color = "var(--red)";
-    autoCardEl.style.borderColor = "#fca5a5";
-    autoCardEl.style.background  = "#fef2f2";
+    autoShEl.style.color = "var(--red)"; autoCardEl.style.borderColor = "#fca5a5"; autoCardEl.style.background = "#fef2f2";
     autoHintEl.innerText = "Риск обмерзания хвоста!";
   } else if (shK600 <= 39.0) {
-    autoShEl.style.color = "var(--accent)";
-    autoCardEl.style.borderColor = "#86efac";
-    autoCardEl.style.background  = "#f0fdf4";
+    autoShEl.style.color = "var(--accent)"; autoCardEl.style.borderColor = "#86efac"; autoCardEl.style.background = "#f0fdf4";
     autoHintEl.innerText = "Идеальный протяг";
   } else {
-    autoShEl.style.color = "var(--blue)";
-    autoCardEl.style.borderColor = "var(--border)";
-    autoCardEl.style.background  = "var(--input)";
+    autoShEl.style.color = "var(--blue)"; autoCardEl.style.borderColor = "var(--border)"; autoCardEl.style.background = "var(--input)";
     autoHintEl.innerText = "Идет протяг / недозаправка";
   }
 }
-
 function startManualBaseFill() {
   if (manualMass <= 0) return alert("Введите вес заправки!");
   unlockAudio();
@@ -753,9 +722,7 @@ function startAutoProcess() {
   unlockAudio();
   auto = { running: true, phase: "BASE_FILL", soakEndTime: 0, trimCount: 0, loopId: setInterval(runAutoStateMachine, 400) };
   document.getElementById('btnStartAuto').classList.add('hidden');
-  sendCmd({
-    cmd: "AUTO_START", gas: "R600a", base_g: baseDose, max_g: maxDose, target_sh: TARGET_SH_K
-  });
+  sendCmd({ cmd: "AUTO_START", gas: "R600a", base_g: baseDose, max_g: maxDose, target_sh: TARGET_SH_K });
 }
 
 function stopAutoProcess(reason, soundType) {
@@ -787,3 +754,27 @@ function runAutoStateMachine() {
       auto.phase = "FAST_TRIM";
       auto.soakEndTime = Date.now() + 90000;
     }
+  } else if (auto.phase === "FAST_TRIM") {
+    const left = auto.soakEndTime - Date.now();
+    if (left > 0) {
+      const sec = Math.ceil(left / 1000);
+      showAutoStatus(`2/2 Быстрая подгонка (ΔT: ${shK.toFixed(1)} K)`, `Замер через ${sec} сек...`);
+    } else if (diff <= 1.2) {
+      stopAutoProcess(`УСПЕШНО ЗАПРАВЛЕНО! (ΔT = ${shK.toFixed(1)} K)`, 'OK');
+    } else {
+      auto.trimCount++;
+      const rawStep = diff > 10.0 ? 1.5 : (diff > 5.0 ? 0.9 : 0.4);
+      const stepG = Math.min(rawStep, +(maxDose - state.dosed).toFixed(1));
+      if (stepG <= 0.1) return stopAutoProcess(`ЗАВЕРШЕНО: Залита полная доза (${state.dosed.toFixed(1)} г)`, 'OK');
+
+      sendCmd({ cmd: "pshik", g: stepG });
+      auto.soakEndTime = Date.now() + 45000;
+      showAutoStatus(`Авто-пшик #${auto.trimCount} (+${stepG} г)`, `Разница ΔT: +${diff.toFixed(1)} K — ускоренная доводка`);
+    }
+  }
+}
+
+recalc(); recalcAuto(); connectWS(); updateUI();
+</script>
+</body>
+</html>
